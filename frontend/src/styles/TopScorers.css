@@ -1,0 +1,90 @@
+/* ── Top Scorers / Assists Page ─────────────────────────────────────────────── */
+.ts-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+  color: #e2e8f0;
+}
+
+.ts-header { margin-bottom: 24px; }
+.ts-header h1 { font-size: 2rem; font-weight: 800; color: var(--text-primary); margin: 0 0 6px; }
+.ts-header-sub { font-size: 0.88rem; color: #64748b; margin: 0; }
+
+/* League tabs */
+.ts-league-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+.ts-league-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 14px; background: var(--bg-elevated); border: 1px solid var(--border-default);
+  border-radius: 8px; color: var(--text-secondary); font-size: 0.83rem; font-weight: 600;
+  cursor: pointer; transition: all 0.15s; white-space: nowrap;
+}
+.ts-league-tab:hover { background: var(--border-default); color: #e2e8f0; }
+.ts-tab-active { background: #00f2ff !important; border-color: #00f2ff !important; color: #fff !important; }
+
+/* Type toggle */
+.ts-type-toggle { display: flex; gap: 8px; margin-bottom: 20px; }
+.ts-type-btn {
+  padding: 8px 20px; background: var(--bg-elevated); border: 1px solid var(--border-default);
+  border-radius: 8px; color: var(--text-secondary); font-size: 0.88rem; font-weight: 600;
+  cursor: pointer; transition: all 0.15s;
+}
+.ts-type-btn:hover { background: var(--border-default); color: #e2e8f0; }
+.ts-type-active { background: var(--border-default) !important; border-color: var(--text-muted) !important; color: var(--text-primary) !important; }
+
+/* Loading */
+.ts-loading { display: flex; align-items: center; gap: 12px; padding: 48px; justify-content: center; color: #64748b; font-size: 0.9rem; }
+.ts-spinner { width: 22px; height: 22px; border: 3px solid var(--border-default); border-top-color: #00f2ff; border-radius: 50%; animation: ts-spin 0.8s linear infinite; }
+@keyframes ts-spin { to { transform: rotate(360deg); } }
+.ts-error { background: rgba(220,38,38,0.1); border: 1px solid #dc2626; border-radius: 10px; padding: 14px 18px; color: #f87171; font-size: 0.88rem; }
+.ts-empty { text-align: center; padding: 48px; color: var(--text-muted); background: var(--bg-elevated); border: 1px dashed var(--border-default); border-radius: 12px; }
+
+/* Table */
+.ts-table-wrap { overflow-x: auto; }
+.ts-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; min-width: 640px; }
+.ts-table thead tr { border-bottom: 2px solid var(--border-default); }
+.ts-table th {
+  padding: 10px 12px; text-align: left; font-size: 0.72rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; color: #64748b; white-space: nowrap;
+}
+.ts-th-rank { width: 44px; text-align: center; }
+.ts-th-player { min-width: 200px; }
+.ts-th-main, .ts-th-sub, .ts-th-apps, .ts-th-mins { width: 62px; text-align: center; }
+.ts-th-rating { width: 80px; text-align: center; }
+
+/* Rows */
+.ts-row { border-bottom: 1px solid var(--bg-base); transition: background 0.12s; }
+.ts-row:hover { background: rgba(255,255,255,0.025); }
+.ts-row-top { background: rgba(0,242,255,0.04); }
+.ts-row-top:hover { background: rgba(0,242,255,0.08); }
+
+/* Cells */
+.ts-td-rank { text-align: center; padding: 12px 8px; font-size: 1.1rem; }
+.ts-rank-num { font-size: 0.82rem; color: var(--text-muted); font-weight: 700; }
+
+.ts-td-player { padding: 10px 12px; }
+.ts-player-link { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary); }
+.ts-player-link:hover .ts-player-name { color: #60a5fa; text-decoration: underline; }
+.ts-player-photo { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--bg-base); flex-shrink: 0; }
+.ts-player-name { font-size: 0.88rem; font-weight: 600; }
+.ts-player-meta { font-size: 0.73rem; color: #64748b; margin-top: 2px; }
+
+.ts-td-team { padding: 10px 12px; }
+.ts-team-cell { display: flex; align-items: center; gap: 8px; }
+.ts-team-logo { width: 22px; height: 22px; object-fit: contain; }
+.ts-team-cell span { font-size: 0.84rem; color: #cbd5e1; }
+
+.ts-td-main { text-align: center; font-size: 1rem; font-weight: 800; color: var(--text-primary); padding: 10px 12px; }
+.ts-td-sub, .ts-td-apps, .ts-td-mins { text-align: center; font-size: 0.85rem; color: var(--text-secondary); padding: 10px 12px; }
+
+.ts-td-rating { text-align: center; padding: 10px 12px; }
+.ts-rating-badge {
+  display: inline-block; padding: 3px 9px; border-radius: 20px;
+  border: 1.5px solid; font-size: 0.78rem; font-weight: 700;
+  background: rgba(0,0,0,0.2);
+}
+.ts-rating-loading { color: var(--text-muted); border-color: var(--border-default); }
+
+@media (max-width: 600px) {
+  .ts-tab-name { display: none; }
+  .ts-td-mins, .ts-th-mins { display: none; }
+}

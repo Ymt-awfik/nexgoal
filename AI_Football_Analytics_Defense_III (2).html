@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Driven Football Analytics Platform — Defense III</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #080d18;
+    --card: #0d1526;
+    --card2: #111c30;
+    --border: #1a2d4a;
+    --border2: #243858;
+    --green: #00e676;
+    --green2: #00ff9d;
+    --blue: #2979ff;
+    --blue2: #448aff;
+    --amber: #ffc107;
+    --red: #ff5252;
+    --purple: #7c4dff;
+    --white: #e8f0fe;
+    --dim: #5a7298;
+    --dimmer: #2a3f5f;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'Space Grotesk', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  /* ── PRESENTATION SHELL ── */
+  #app {
+    width: 100vw; height: 100vh;
+    display: flex; flex-direction: column;
+    position: relative;
+  }
+
+  /* ── SLIDE CONTAINER ── */
+  #slides {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    padding: 48px 60px 40px;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateX(60px);
+    transition: opacity 0.45s cubic-bezier(.4,0,.2,1), transform 0.45s cubic-bezier(.4,0,.2,1);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .slide.active {
+    opacity: 1; transform: translateX(0);
+    pointer-events: all;
+  }
+  .slide.exit-left {
+    opacity: 0; transform: translateX(-60px);
+  }
+
+  /* ── NAVBAR ── */
+  #nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 60px;
+    background: rgba(5,8,16,0.95);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+  }
+  #nav .logo {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  #nav .slide-counter {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  #nav .slide-counter span { color: var(--white); }
+
+  #progress-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--blue));
+    transition: width 0.4s ease;
+  }
+
+  /* ── BOTTOM CONTROLS ── */
+  #controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 60px;
+    background: rgba(5,8,16,0.95);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+
+  .slide-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--dimmer);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active {
+    background: var(--green);
+    width: 20px;
+    border-radius: 3px;
+  }
+  .dot:hover:not(.active) { background: var(--dim); }
+
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .nav-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--white);
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.08em;
+  }
+  .nav-btn:hover { background: var(--card2); border-color: var(--border2); color: var(--green); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .slide-title-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    min-width: 220px;
+  }
+
+  /* ── COMMON ELEMENTS ── */
+  .slide-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .slide-tag::before {
+    content: '';
+    width: 20px; height: 1px;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  h1.display {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 5vw, 72px);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--white);
+  }
+  h2.section-title {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 4vw, 52px);
+    letter-spacing: 0.04em;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+  .divider {
+    width: 100%; height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card.green::before { background: linear-gradient(90deg, var(--green), transparent); }
+  .card.blue::before  { background: linear-gradient(90deg, var(--blue), transparent); }
+  .card.amber::before { background: linear-gradient(90deg, var(--amber), transparent); }
+  .card.red::before   { background: linear-gradient(90deg, var(--red), transparent); }
+  .card.purple::before { background: linear-gradient(90deg, var(--purple), transparent); }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .pill.green  { background: rgba(0,230,118,0.12); color: var(--green); border: 1px solid rgba(0,230,118,0.25); }
+  .pill.blue   { background: rgba(41,121,255,0.12); color: var(--blue2); border: 1px solid rgba(41,121,255,0.25); }
+  .pill.amber  { background: rgba(255,193,7,0.12); color: var(--amber); border: 1px solid rgba(255,193,7,0.25); }
+  .pill.red    { background: rgba(255,82,82,0.12); color: var(--red); border: 1px solid rgba(255,82,82,0.25); }
+  .pill.dim    { background: rgba(90,114,152,0.12); color: var(--dim); border: 1px solid rgba(90,114,152,0.25); }
+  .pill.purple { background: rgba(124,77,255,0.12); color: var(--purple); border: 1px solid rgba(124,77,255,0.25); }
+
+  .mono { font-family: var(--font-mono); }
+  .green { color: var(--green); }
+  .blue  { color: var(--blue2); }
+  .amber { color: var(--amber); }
+  .red   { color: var(--red); }
+  .dim   { color: var(--dim); }
+  .purple { color: var(--purple); }
+  .bold  { font-weight: 700; }
+  .small { font-size: 12px; }
+  .xsmall { font-size: 10px; }
+
+  /* Progress bar component */
+  .bar-wrap {
+    background: var(--dimmer);
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 1.2s cubic-bezier(.4,0,.2,1);
+    width: 0;
+  }
+  .slide.active .bar-fill { width: var(--target-w); }
+
+  /* Grid helpers */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  .flex { display: flex; }
+  .flex-col { flex-direction: column; }
+  .gap-2 { gap: 8px; }
+  .gap-3 { gap: 12px; }
+  .gap-4 { gap: 16px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+
+  /* ════════════════════════════════════════
+     SLIDE 1 — TITLE
+  ════════════════════════════════════════ */
+  #slide-1 {
+    background: var(--bg);
+    justify-content: center;
+  }
+  #slide-1 .bg-mesh {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 60% at 80% 20%, rgba(0,230,118,0.04) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 50% at 10% 80%, rgba(41,121,255,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  #slide-1 .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,45,74,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,45,74,0.4) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+  .title-hero { position: relative; z-index: 1; }
+  .title-hero .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .title-hero .eyebrow::before {
+    content: '';
+    display: inline-block;
+    width: 32px; height: 1px;
+    background: var(--green);
+  }
+  .title-hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(56px, 7vw, 96px);
+    line-height: 0.92;
+    letter-spacing: 0.03em;
+    margin-bottom: 24px;
+  }
+  .title-hero h1 .accent { color: var(--green); }
+  .title-meta {
+    display: flex;
+    gap: 40px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+  }
+  .title-meta .meta-item .label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .title-meta .meta-item .value {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .defense-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,230,118,0.08);
+    border: 1px solid rgba(0,230,118,0.2);
+    border-radius: 8px;
+    padding: 10px 18px;
+    margin-bottom: 20px;
+  }
+  .defense-badge .dot-anim {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse-dot 2s infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+  .defense-badge span {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 2 — PROBLEM STATEMENT
+  ════════════════════════════════════════ */
+  .problem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .problem-left {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .problem-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    transition: border-color 0.2s;
+  }
+  .problem-item:hover { border-color: var(--border2); }
+  .problem-icon {
+    font-size: 22px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .problem-item h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+  .problem-item p  { font-size: 11px; color: var(--dim); line-height: 1.6; }
+
+  .solution-right {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+  }
+  .solution-right h3 {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .solution-point {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .solution-point:last-child { border-bottom: none; }
+  .solution-point .num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--green);
+    min-width: 20px;
+    font-weight: 700;
+  }
+  .solution-point .text { font-size: 12px; color: var(--white); line-height: 1.5; }
+  .solution-point .text .sub { font-size: 10px; color: var(--dim); display: block; margin-top: 2px; }
+
+  /* ════════════════════════════════════════
+     SLIDE 3 — ARCHITECTURE
+  ════════════════════════════════════════ */
+  .arch-layers {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+  }
+  .arch-layer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: 20px;
+    align-items: center;
+    transition: border-color 0.2s, transform 0.2s;
+    cursor: default;
+  }
+  .arch-layer:hover { border-color: var(--border2); transform: translateX(4px); }
+  .arch-layer .layer-id {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .arch-layer .layer-num {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .arch-layer .layer-name {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .arch-layer .layer-tech {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 2px;
+  }
+  .arch-layer .layer-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .arch-layer .layer-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .arch-layer .port-tag {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .arch-arrow {
+    text-align: center;
+    color: var(--border2);
+    font-size: 18px;
+    padding: 2px 0;
+  }
+
+  .data-flow {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 10px;
+    flex-wrap: nowrap;
+  }
+  .flow-step {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--dim);
+    white-space: nowrap;
+    padding: 4px 8px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.03);
+    transition: color 0.2s;
+  }
+  .flow-step.highlight { color: var(--green); }
+  .flow-arrow { color: var(--border2); font-size: 12px; flex-shrink: 0; }
+
+  /* ════════════════════════════════════════
+     SLIDE 4 — DATABASE
+  ════════════════════════════════════════ */
+  .db-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    flex: 1;
+  }
+  .db-table {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .db-table:hover { border-color: var(--border2); transform: translateY(-2px); }
+  .db-table-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .db-table-header .name {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .db-table-body { padding: 10px 14px; }
+  .db-field {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(26,45,74,0.5);
+    font-size: 10.5px;
+  }
+  .db-field:last-child { border-bottom: none; }
+  .db-field .fname { color: var(--white); }
+  .db-field .ftype { font-family: var(--font-mono); color: var(--amber); font-size: 9.5px; }
+  .db-field .fkey  { font-family: var(--font-mono); color: var(--blue2); font-size: 9px; }
+
+  /* ════════════════════════════════════════
+     SLIDE 5 — ML OVERVIEW
+  ════════════════════════════════════════ */
+  .models-overview {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+  .model-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .model-card::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: -40px;
+    width: 100px; height: 100px;
+    border-radius: 50%;
+    opacity: 0.04;
+  }
+  .model-card.green-card { border-color: rgba(0,230,118,0.2); }
+  .model-card.green-card::after { background: var(--green); }
+  .model-card.blue-card  { border-color: rgba(41,121,255,0.2); }
+  .model-card.blue-card::after  { background: var(--blue); }
+  .model-card.amber-card { border-color: rgba(255,193,7,0.2); }
+  .model-card.amber-card::after { background: var(--amber); }
+  .model-card:hover { transform: translateY(-3px); }
+  .model-num {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.15em;
+  }
+  .model-name {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .model-arch {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+  .model-stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+  }
+  .model-stat-val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .model-stat-label {
+    font-size: 10px;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+  .model-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .feat-tag {
+    font-family: var(--font-mono);
+    font-size: 8.5px;
+    color: var(--dim);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 2px 6px;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 6 — ENSEMBLE DEEP DIVE
+  ════════════════════════════════════════ */
+  .ensemble-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .weight-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+  .weight-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .weight-name { font-size: 12px; font-weight: 600; }
+  .weight-val  { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+  .formula-block {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--amber);
+    line-height: 1.8;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 7 — FEATURE ENGINEERING
+  ════════════════════════════════════════ */
+  .feat-categories {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .feat-cat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .feat-cat:hover { border-color: var(--green); }
+  .feat-cat .cat-name {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--white);
+  }
+  .feat-cat .cat-count {
+    font-family: var(--font-mono);
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1;
+  }
+  .feat-cat .cat-list {
+    font-size: 9.5px;
+    color: var(--dim);
+    line-height: 1.6;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 8 — METRICS
+  ════════════════════════════════════════ */
+  .metrics-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    flex: 1;
+  }
+  .kpi-big {
+    text-align: center;
+    padding: 20px;
+  }
+  .kpi-big .val {
+    font-family: var(--font-display);
+    font-size: 56px;
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .kpi-big .label { font-size: 12px; color: var(--dim); margin-top: 6px; }
+  .kpi-big .sub   { font-family: var(--font-mono); font-size: 10px; margin-top: 4px; }
+
+  .metrics-table { width: 100%; border-collapse: collapse; }
+  .metrics-table th {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .metrics-table td {
+    padding: 9px 12px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(26,45,74,0.5);
+  }
+  .metrics-table tr:last-child td { border-bottom: none; }
+  .metrics-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .metrics-table .highlight-row td { background: rgba(0,230,118,0.04); }
+
+  /* ════════════════════════════════════════
+     SLIDE 9 — LIVE FEATURES (DEMO)
+  ════════════════════════════════════════ */
+  .demo-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .demo-feature {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s;
+  }
+  .demo-feature:hover { border-color: var(--border2); }
+  .demo-feature-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .demo-feature h4 { font-size: 14px; font-weight: 700; }
+  .demo-feature .desc { font-size: 11px; color: var(--dim); line-height: 1.6; }
+  .demo-feature .feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .demo-feature .feature-list li {
+    list-style: none;
+    font-size: 11px;
+    color: var(--dim);
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .demo-feature .feature-list li::before {
+    content: '→';
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* Match preview widget */
+  .match-preview {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .match-teams {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .team-name { font-size: 13px; font-weight: 700; }
+  .match-vs  { font-family: var(--font-mono); font-size: 10px; color: var(--dim); }
+  .match-bars { display: flex; flex-direction: column; gap: 6px; }
+  .match-bar-row { display: flex; align-items: center; gap: 8px; font-size: 10px; }
+  .match-bar-label { color: var(--dim); width: 32px; text-align: right; font-size: 9.5px; }
+  .match-bar-pct   { color: var(--dim); width: 32px; font-family: var(--font-mono); font-size: 9.5px; }
+
+  /* ════════════════════════════════════════
+     SLIDE 10 — GANTT / TIMELINE
+  ════════════════════════════════════════ */
+  .gantt-table { width: 100%; border-collapse: collapse; flex: 1; }
+  .gantt-table th {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    text-align: center;
+  }
+  .gantt-table th:first-child { text-align: left; }
+  .gantt-table td {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(26,45,74,0.4);
+    font-size: 11px;
+  }
+  .gantt-table tr:last-child td { border-bottom: none; }
+  .gantt-table .task-name { color: var(--white); }
+  .gantt-bar-cell { position: relative; }
+  .gantt-block {
+    height: 14px;
+    border-radius: 3px;
+    margin: 0 auto;
+  }
+  .gantt-milestone {
+    background: rgba(0,230,118,0.1);
+    color: var(--green);
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-align: center;
+    border: 1px solid rgba(0,230,118,0.3);
+    border-radius: 3px;
+    padding: 2px 0;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 11 — CHALLENGES
+  ════════════════════════════════════════ */
+  .challenges-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+  .challenge-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+  .challenge-item:hover { border-color: var(--border2); }
+  .ch-problem {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .ch-x { color: var(--red); font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .ch-prob-text { font-size: 12px; font-weight: 600; color: var(--white); }
+  .ch-solution {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .ch-arrow { color: var(--green); font-weight: 700; font-size: 13px; flex-shrink: 0; }
+  .ch-sol-text { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+  /* ════════════════════════════════════════
+     SLIDE 12 — RESULTS TABLE
+  ════════════════════════════════════════ */
+  .results-table { width: 100%; border-collapse: collapse; }
+  .results-table th {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .results-table td {
+    padding: 10px 14px;
+    font-size: 12px;
+    border-bottom: 1px solid rgba(26,45,74,0.4);
+    vertical-align: middle;
+  }
+  .results-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .status-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    display: inline-block; margin-right: 6px;
+  }
+
+  /* ════════════════════════════════════════
+     SLIDE 13 — FUTURE WORK
+  ════════════════════════════════════════ */
+  .future-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    flex: 1;
+  }
+  .future-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .future-item .fi-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+  .future-item h4 { font-size: 14px; font-weight: 700; }
+  .future-item .desc { font-size: 11px; color: var(--dim); line-height: 1.6; }
+  .future-item .impact {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .impact-label { color: var(--dim); }
+  .impact-val   { color: var(--amber); font-weight: 700; }
+
+  /* ════════════════════════════════════════
+     SLIDE 14 — CONCLUSION
+  ════════════════════════════════════════ */
+  .conclusion-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    flex: 1;
+  }
+  .conclusion-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .conc-stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    text-align: center;
+  }
+  .conc-stat .val {
+    font-family: var(--font-display);
+    font-size: 36px;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .conc-stat .label { font-size: 11px; color: var(--dim); }
+
+  .conclusion-right {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .conc-point {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .conc-point .icon { font-size: 20px; flex-shrink: 0; }
+  .conc-point h4   { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .conc-point p    { font-size: 11px; color: var(--dim); line-height: 1.5; }
+
+  /* ── KEYBOARD HINT ── */
+  .key-hint {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--dim);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .key { 
+    background: var(--card2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 2px 6px;
+    font-size: 9px;
+  }
+
+  /* ── SCROLLABLE CONTENT ── */
+  .scroll-inner {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+  }
+  .scroll-inner::-webkit-scrollbar { width: 4px; }
+  .scroll-inner::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* ── INTERACTIVE ACCURACY COUNTER ── */
+  .counter-anim {
+    font-family: var(--font-display);
+    font-size: 64px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── TECH STACK TABLE ── */
+  .tech-table { width: 100%; border-collapse: collapse; }
+  .tech-table th {
+    font-family: var(--font-mono);
+    font-size: 9px; color: var(--dim);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .tech-table td {
+    padding: 9px 12px;
+    font-size: 11.5px;
+    border-bottom: 1px solid rgba(26,45,74,0.4);
+    vertical-align: middle;
+  }
+  .tech-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .tech-layer-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- NAV -->
+  <div id="nav">
+    <div class="logo">AI Football Analytics · Defense III</div>
+    <div id="progress-bar"></div>
+    <div class="slide-counter">SLIDE <span id="current-num">1</span> / <span id="total-num">16</span></div>
+  </div>
+
+  <!-- SLIDES -->
+  <div id="slides">
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 1 — TITLE
+    ══════════════════════════════════════════ -->
+    <div class="slide active" id="slide-1">
+      <div class="bg-mesh"></div>
+      <div class="grid-bg"></div>
+      <div class="title-hero" style="max-width:700px; padding-top: 20px;">
+        <div class="eyebrow">NGU · School of IT · SOIT Senior Projects 2025/2026</div>
+        <div class="defense-badge">
+          <div class="dot-anim"></div>
+          <span>DEFENSE III — APRIL 09, 2026</span>
+        </div>
+        <h1>AI-DRIVEN<br><span class="accent">FOOTBALL</span><br>ANALYTICS</h1>
+        <p style="color:var(--dim); font-size:16px; margin-top:16px; line-height:1.6;">
+          An end-to-end platform combining ensemble machine learning, real-time data pipelines,<br>
+          and a full-stack web application for predictive football analytics.
+        </p>
+        <div class="title-meta">
+          <div class="meta-item">
+            <div class="label">Team name</div>
+            <div class="value">Karim wael-Omar elsayed- Youssef tawfik</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Program</div>
+            <div class="value">SOIT Senior Projects</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Defense</div>
+            <div class="value">III of IV</div>
+          </div>
+          <div class="meta-item">
+            <div class="label">Supervisor Name</div>
+            <div class="value">Dr. Reham hossam</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 2 — SMART OBJECTIVES
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-2">
+      <div class="slide-tag">01 / SMART Objectives</div>
+      <h2 class="section-title">SMART OBJECTIVES</h2>
+      <div class="divider"></div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:10px;">
+
+        <!-- SPECIFIC -->
+        <div style="background:var(--card); border:1px solid rgba(0,230,118,0.25); border-radius:10px; padding:14px 18px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="min-width:90px;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--green); line-height:1;">S</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--green); letter-spacing:0.12em;">SPECIFIC</div>
+          </div>
+          <div style="font-size:12px; color:var(--dim); line-height:1.7; border-left:1px solid var(--border); padding-left:16px;">
+            Design and develop a <span style="color:var(--white); font-weight:600;">full-stack AI-powered football analytics platform</span> that predicts match outcomes, rates player performance, and delivers live in-match win probability updates across the <span style="color:var(--white);">top 7 European leagues</span> — served through a <span style="color:var(--green); font-family:var(--font-mono); font-size:11px;">React</span> dashboard backed by a <span style="color:var(--amber); font-family:var(--font-mono); font-size:11px;">Node.js REST API</span>, <span style="color:var(--amber); font-family:var(--font-mono); font-size:11px;">PostgreSQL</span>, and a <span style="color:var(--green); font-family:var(--font-mono); font-size:11px;">Python FastAPI</span> ML microservice.
+          </div>
+        </div>
+
+        <!-- MEASURABLE -->
+        <div style="background:var(--card); border:1px solid rgba(41,121,255,0.25); border-radius:10px; padding:14px 18px; display:flex; gap:16px; align-items:flex-start;">
+          <div style="min-width:90px;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--blue2); line-height:1;">M</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--blue2); letter-spacing:0.12em;">MEASURABLE</div>
+          </div>
+          <div style="border-left:1px solid var(--border); padding-left:16px; flex:1;">
+            <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
+              <div style="background:rgba(0,0,0,0.2); border-radius:6px; padding:8px 10px;">
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:4px;">MATCH ACCURACY</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <span style="font-family:var(--font-display); font-size:22px; color:var(--green);">≥50%</span>
+                  <span style="font-size:9px; color:var(--dim);">target</span>
+                  <span style="font-family:var(--font-mono); font-size:11px; color:var(--green); margin-left:4px;">✓ 53.1%</span>
+                </div>
+                <div style="font-size:9px; color:var(--dim);">Macro F1 ≥ 0.45 → achieved 0.4574</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border-radius:6px; padding:8px 10px;">
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:4px;">PLAYER RMSE</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <span style="font-family:var(--font-display); font-size:22px; color:var(--amber);">≤0.5</span>
+                  <span style="font-size:9px; color:var(--dim);">target</span>
+                  <span style="font-family:var(--font-mono); font-size:11px; color:var(--green); margin-left:4px;">✓ 0.387</span>
+                </div>
+                <div style="font-size:9px; color:var(--dim);">On a 0–10 rating scale</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border-radius:6px; padding:8px 10px;">
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:4px;">LIVE ACCURACY</div>
+                <div style="display:flex; align-items:baseline; gap:4px;">
+                  <span style="font-family:var(--font-display); font-size:22px; color:var(--blue2);">≥70%</span>
+                  <span style="font-size:9px; color:var(--dim);">target</span>
+                  <span style="font-family:var(--font-mono); font-size:11px; color:var(--green); margin-left:4px;">✓ 75.1%</span>
+                </div>
+                <div style="font-size:9px; color:var(--dim);">In-match win probability</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border-radius:6px; padding:8px 10px;">
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:4px;">PLATFORM SCOPE</div>
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--green);">✓ 7 leagues · 10+ pages</div>
+                <div style="font-size:9px; color:var(--dim);">≥25 REST endpoints → achieved 30+</div>
+              </div>
+              <div style="background:rgba(0,0,0,0.2); border-radius:6px; padding:8px 10px; grid-column:span 2;">
+                <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:4px;">ACCURACY TRACKING</div>
+                <div style="font-family:var(--font-mono); font-size:11px; color:var(--green);">✓ Auto-resolved within 30 min of FT</div>
+                <div style="font-size:9px; color:var(--dim);">node-cron job every 30 min · all predictions logged to PostgreSQL</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACHIEVABLE + RELEVANT + TIME-BOUND in a row -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+          <div style="background:var(--card); border:1px solid rgba(255,193,7,0.2); border-radius:10px; padding:14px;">
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--amber); line-height:1;">A</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--amber); letter-spacing:0.12em; margin-bottom:8px;">ACHIEVABLE</div>
+            <div style="font-size:11px; color:var(--dim); line-height:1.6;">Built using <span style="color:var(--white);">40,677 public matches</span>, free-tier API-Football, and open-source scikit-learn + XGBoost. No specialized hardware. Delivered by a small team over two academic semesters.</div>
+          </div>
+          <div style="background:var(--card); border:1px solid rgba(124,77,255,0.2); border-radius:10px; padding:14px;">
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--purple); line-height:1;">R</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--purple); letter-spacing:0.12em; margin-bottom:8px;">RELEVANT</div>
+            <div style="font-size:11px; color:var(--dim); line-height:1.6;">Football analytics is a <span style="color:var(--white);">$4B+ industry</span>. Professional tools are club-only. This platform bridges the gap — making AI-driven predictions and player insights accessible publicly.</div>
+          </div>
+          <div style="background:var(--card); border:1px solid rgba(255,82,82,0.2); border-radius:10px; padding:14px;">
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--red); line-height:1;">T</div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--red); letter-spacing:0.12em; margin-bottom:8px;">TIME-BOUND</div>
+            <div style="display:flex; flex-direction:column; gap:4px; font-size:10.5px;">
+              <div style="display:flex; gap:6px; align-items:center;"><span class="pill green" style="font-size:8px;">D-I</span><span style="color:var(--dim);">DB + Backend — Nov 2025</span></div>
+              <div style="display:flex; gap:6px; align-items:center;"><span class="pill blue" style="font-size:8px;">D-II</span><span style="color:var(--dim);">Pipeline + Frontend — Feb 2026</span></div>
+              <div style="display:flex; gap:6px; align-items:center;"><span class="pill green" style="font-size:8px;">D-III</span><span style="color:var(--white); font-weight:600;">All 3 ML Models Live — Apr 2026 ✓</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULT summary -->
+        <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.2); border-radius:10px; padding:14px 18px; display:flex; gap:12px; align-items:center;">
+          <div style="font-family:var(--font-mono); font-size:9px; color:var(--green); letter-spacing:0.15em; min-width:56px;">RESULT</div>
+          <div style="width:1px; background:var(--border); align-self:stretch;"></div>
+          <div style="font-size:12px; color:var(--dim); line-height:1.6; font-style:italic;">
+            "Build and deploy an AI-powered football analytics platform by April 2026 that predicts match outcomes with accuracy exceeding the Dixon-Coles benchmark (52%), rates players with RMSE ≤ 0.5, and delivers real-time live win probability — all through a production-quality dashboard covering 7 top European leagues."
+            <span style="display:inline-flex; align-items:center; gap:6px; margin-left:10px; font-style:normal; font-family:var(--font-mono); font-size:10px; color:var(--green); font-weight:700;">✓ ALL TARGETS MET</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 3 — PROBLEM & SOLUTION
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-3-problem">
+      <div class="slide-tag">02 / Problem & Solution</div>
+      <h2 class="section-title">WHY THIS PLATFORM?</h2>
+      <div class="divider"></div>
+      <div class="problem-grid" style="flex:1;">
+        <div class="problem-left">
+          <div class="problem-item card green">
+            <div class="problem-icon">⚽</div>
+            <div>
+              <h4>Football is Inherently Unpredictable</h4>
+              <p>Even the best academic models (Dixon-Coles, 1997) achieve only ~52% match prediction accuracy. Random guessing yields 33.3%. The gap to human-level prediction is a hard ML problem.</p>
+            </div>
+          </div>
+          <div class="problem-item card blue">
+            <div class="problem-icon">📊</div>
+            <div>
+              <h4>Scattered & Incomplete Analytics</h4>
+              <p>Existing football data services either lack AI-driven predictions, don't cover multiple leagues simultaneously, or have no live in-match probability updates.</p>
+            </div>
+          </div>
+          <div class="problem-item card amber">
+            <div class="problem-icon">🔴</div>
+            <div>
+              <h4>No Honest Accuracy Tracking</h4>
+              <p>Commercial services rarely disclose prediction accuracy. We needed a platform that logs every prediction, resolves it against real results, and displays accuracy transparently.</p>
+            </div>
+          </div>
+        </div>
+        <div class="solution-right card green" style="border-color:rgba(0,230,118,0.2);">
+          <h3>Our Solution — 6 Core Deliverables</h3>
+          <div class="solution-point">
+            <div class="num">01</div>
+            <div class="text">Full-stack sports analytics platform
+              <span class="sub">React frontend · Node.js backend · PostgreSQL · JWT auth</span>
+            </div>
+          </div>
+          <div class="solution-point">
+            <div class="num">02</div>
+            <div class="text">Ensemble ML model for match outcome prediction
+              <span class="sub">LR + Random Forest + XGBoost soft-voting ensemble</span>
+            </div>
+          </div>
+          <div class="solution-point">
+            <div class="num">03</div>
+            <div class="text">AI player rating engine (0–10 scale)
+              <span class="sub">Random Forest Regressor on 11 season statistics</span>
+            </div>
+          </div>
+          <div class="solution-point">
+            <div class="num">04</div>
+            <div class="text">Live in-match win probability model
+              <span class="sub">XGBoost on 6 time-point snapshots per match</span>
+            </div>
+          </div>
+          <div class="solution-point">
+            <div class="num">05</div>
+            <div class="text">Real-time Socket.io live data pipeline
+              <span class="sub">Goal notifications, score updates without page refresh</span>
+            </div>
+          </div>
+          <div class="solution-point">
+            <div class="num">06</div>
+            <div class="text">Transparent prediction accuracy tracker
+              <span class="sub">All predictions logged to PostgreSQL, auto-resolved vs real results</span>
+            </div>
+          </div>
+          <div style="margin-top:auto; display:flex; gap:8px; flex-wrap:wrap; padding-top:14px;">
+            <span class="pill green">Premier League</span>
+            <span class="pill blue">La Liga</span>
+            <span class="pill amber">Bundesliga</span>
+            <span class="pill dim">Serie A</span>
+            <span class="pill purple">Ligue 1</span>
+            <span class="pill green">Champions League</span>
+            <span class="pill blue">Europa League</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 3 — SYSTEM ARCHITECTURE
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-3">
+      <div class="slide-tag">02 / System Architecture</div>
+      <h2 class="section-title">THREE-LAYER STACK</h2>
+      <div class="divider"></div>
+      <div class="arch-layers" style="flex:1;">
+        <div class="arch-layer" style="border-color:rgba(41,121,255,0.25);">
+          <div class="layer-id">
+            <div class="layer-num">LAYER 1</div>
+            <div class="layer-name blue">Frontend</div>
+            <div class="layer-tech">React (CRA) + Socket.io</div>
+          </div>
+          <div class="layer-items">
+            <div class="arch-layer .layer-item" style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Predictions Board</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Live Match Tracker</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Player Detail & Comparison</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Standings & Stats</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Accuracy Tracker</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">Admin Dashboard</div>
+            <div style="background:rgba(41,121,255,0.06); border:1px solid rgba(41,121,255,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">JWT Auth · localStorage</div>
+          </div>
+          <div class="port-tag blue">:3000</div>
+        </div>
+
+        <div class="arch-arrow">↕</div>
+
+        <div class="arch-layer" style="border-color:rgba(255,193,7,0.25);">
+          <div class="layer-id">
+            <div class="layer-num">LAYER 2</div>
+            <div class="layer-name amber">Backend API</div>
+            <div class="layer-tech">Node.js + Express + PostgreSQL</div>
+          </div>
+          <div class="layer-items">
+            <div style="background:rgba(255,193,7,0.06); border:1px solid rgba(255,193,7,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">30+ REST Endpoints</div>
+            <div style="background:rgba(255,193,7,0.06); border:1px solid rgba(255,193,7,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">pg.Pool · Parameterized Queries</div>
+            <div style="background:rgba(255,193,7,0.06); border:1px solid rgba(255,193,7,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">In-Memory Cache (TTL 5–60min)</div>
+            <div style="background:rgba(255,193,7,0.06); border:1px solid rgba(255,193,7,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">node-cron Scheduler</div>
+            <div style="background:rgba(255,193,7,0.06); border:1px solid rgba(255,193,7,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">AI Proxy to FastAPI</div>
+          </div>
+          <div class="port-tag amber">:5000</div>
+        </div>
+
+        <div class="arch-arrow">↕</div>
+
+        <div class="arch-layer" style="border-color:rgba(0,230,118,0.25);">
+          <div class="layer-id">
+            <div class="layer-num">LAYER 3</div>
+            <div class="layer-name green">AI Microservice</div>
+            <div class="layer-tech">Python FastAPI + scikit-learn</div>
+          </div>
+          <div class="layer-items">
+            <div style="background:rgba(0,230,118,0.06); border:1px solid rgba(0,230,118,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">3 .pkl Models (loaded on startup)</div>
+            <div style="background:rgba(0,230,118,0.06); border:1px solid rgba(0,230,118,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">/predict/match/with-features</div>
+            <div style="background:rgba(0,230,118,0.06); border:1px solid rgba(0,230,118,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">/predict/player</div>
+            <div style="background:rgba(0,230,118,0.06); border:1px solid rgba(0,230,118,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">/predict/live</div>
+            <div style="background:rgba(0,230,118,0.06); border:1px solid rgba(0,230,118,0.2); border-radius:4px; padding:4px 10px; font-size:11px; color:var(--dim);">/health</div>
+          </div>
+          <div class="port-tag green">:8001</div>
+        </div>
+
+        <div class="data-flow">
+          <span class="flow-step highlight">User Request</span><span class="flow-arrow">→</span>
+          <span class="flow-step">Cache Check</span><span class="flow-arrow">→</span>
+          <span class="flow-step">API-Football</span><span class="flow-arrow">→</span>
+          <span class="flow-step">Build 70-Feature Vector</span><span class="flow-arrow">→</span>
+          <span class="flow-step highlight">POST FastAPI</span><span class="flow-arrow">→</span>
+          <span class="flow-step">Ensemble Prediction</span><span class="flow-arrow">→</span>
+          <span class="flow-step">Log to PostgreSQL</span><span class="flow-arrow">→</span>
+          <span class="flow-step highlight">React Renders</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 4 — DATABASE SCHEMA
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-4">
+      <div class="slide-tag">03 / Database Design</div>
+      <h2 class="section-title">POSTGRESQL SCHEMA</h2>
+      <div class="divider"></div>
+      <div class="db-grid" style="flex:1;">
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">users</span>
+            <span class="pill green">AUTH</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">id</span><span class="ftype">SERIAL</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">email</span><span class="ftype">VARCHAR</span><span style="font-size:9px;color:var(--dim)">UNIQUE</span></div>
+            <div class="db-field"><span class="fname">password_hash</span><span class="ftype">TEXT</span></div>
+            <div class="db-field"><span class="fname">role</span><span class="ftype">VARCHAR</span></div>
+            <div class="db-field"><span class="fname">created_at</span><span class="ftype">TIMESTAMP</span></div>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">predictions</span>
+            <span class="pill green">AI LOG</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">id</span><span class="ftype">SERIAL</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">fixture_id</span><span class="ftype">INTEGER</span><span class="fkey">FK</span></div>
+            <div class="db-field"><span class="fname">predicted_outcome</span><span class="ftype">VARCHAR</span></div>
+            <div class="db-field"><span class="fname">home_prob</span><span class="ftype">DECIMAL</span></div>
+            <div class="db-field"><span class="fname">actual_result</span><span class="ftype">VARCHAR</span></div>
+            <div class="db-field"><span class="fname">is_correct</span><span class="ftype">BOOLEAN</span></div>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">fixtures</span>
+            <span class="pill blue">MATCH DATA</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">fixture_id</span><span class="ftype">INTEGER</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">league_id</span><span class="ftype">INTEGER</span><span class="fkey">FK</span></div>
+            <div class="db-field"><span class="fname">home_team_id</span><span class="ftype">INTEGER</span></div>
+            <div class="db-field"><span class="fname">away_team_id</span><span class="ftype">INTEGER</span></div>
+            <div class="db-field"><span class="fname">date</span><span class="ftype">TIMESTAMP</span></div>
+            <div class="db-field"><span class="fname">status</span><span class="ftype">VARCHAR</span></div>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">players</span>
+            <span class="pill amber">PLAYER DATA</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">player_id</span><span class="ftype">INTEGER</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">name</span><span class="ftype">VARCHAR</span></div>
+            <div class="db-field"><span class="fname">team_id</span><span class="ftype">INTEGER</span><span class="fkey">FK</span></div>
+            <div class="db-field"><span class="fname">position</span><span class="ftype">VARCHAR</span></div>
+            <div class="db-field"><span class="fname">ai_rating</span><span class="ftype">DECIMAL</span></div>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">favorites</span>
+            <span class="pill dim">USER PREFS</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">id</span><span class="ftype">SERIAL</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">user_id</span><span class="ftype">INTEGER</span><span class="fkey">FK</span></div>
+            <div class="db-field"><span class="fname">entity_type</span><span class="ftype">VARCHAR</span><span style="font-size:9px;color:var(--dim)">league/team/player</span></div>
+            <div class="db-field"><span class="fname">entity_id</span><span class="ftype">INTEGER</span></div>
+          </div>
+        </div>
+        <div class="db-table">
+          <div class="db-table-header">
+            <span class="name">standings + teams</span>
+            <span class="pill purple">LEAGUE DATA</span>
+          </div>
+          <div class="db-table-body">
+            <div class="db-field"><span class="fname">league_id, season</span><span class="ftype">INT</span><span class="fkey">PK</span></div>
+            <div class="db-field"><span class="fname">team_id</span><span class="ftype">INTEGER</span><span class="fkey">FK</span></div>
+            <div class="db-field"><span class="fname">rank, points</span><span class="ftype">INTEGER</span></div>
+            <div class="db-field"><span class="fname">wins, draws, losses</span><span class="ftype">INT</span></div>
+            <div class="db-field"><span class="fname">goal_diff</span><span class="ftype">INTEGER</span></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px; align-items:center;">
+        <span class="mono xsmall dim">12 total tables</span>
+        <span style="color:var(--border2);">·</span>
+        <span class="mono xsmall dim">100% parameterized queries ($1,$2 syntax) — SQL injection protection</span>
+        <span style="color:var(--border2);">·</span>
+        <span class="mono xsmall dim">pg.Pool connection pooling</span>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 5 — ML MODELS OVERVIEW
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-5">
+      <div class="slide-tag">04 / Machine Learning</div>
+      <h2 class="section-title">THREE AI MODELS</h2>
+      <div class="divider"></div>
+      <div class="models-overview">
+        <div class="model-card green-card">
+          <div class="model-num">MODEL 01</div>
+          <div class="model-name green">Ensemble Match<br>Outcome Predictor</div>
+          <div class="model-arch">
+            Soft-Voting Ensemble<br>
+            LR (34.8%) + RF 500t (31.1%) + XGBoost 600rnd (34.1%)<br>
+            Weights via exponential F1 scaling
+          </div>
+          <div class="model-stat-row">
+            <div>
+              <div class="model-stat-val green">53.1%</div>
+              <div class="model-stat-label">Test Accuracy</div>
+            </div>
+            <div>
+              <div class="model-stat-val" style="color:var(--dim);font-size:18px;">0.4574</div>
+              <div class="model-stat-label">Macro F1</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:6px;">INPUT: 70 FEATURES PER MATCH</div>
+            <div class="model-features">
+              <div class="feat-tag">Team Form</div><div class="feat-tag">ELO Ratings</div>
+              <div class="feat-tag">Standings</div><div class="feat-tag">H2H Stats</div>
+              <div class="feat-tag">Venue</div><div class="feat-tag">Shot Stats</div>
+              <div class="feat-tag">Rest Days</div><div class="feat-tag">Derived</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--dim);">
+            <span class="green bold">Output:</span> P(Home Win) · P(Draw) · P(Away Win) + confidence
+          </div>
+        </div>
+
+        <div class="model-card amber-card">
+          <div class="model-num">MODEL 02</div>
+          <div class="model-name amber">Player Performance<br>Rater</div>
+          <div class="model-arch">
+            Random Forest Regressor<br>
+            300 decision trees<br>
+            Trained on 1,439 players across top leagues
+          </div>
+          <div class="model-stat-row">
+            <div>
+              <div class="model-stat-val amber">0.387</div>
+              <div class="model-stat-label">RMSE (0–10 scale)</div>
+            </div>
+            <div>
+              <div class="model-stat-val" style="color:var(--dim);font-size:18px;">0.418</div>
+              <div class="model-stat-label">R² Score</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:6px;">INPUT: 11 SEASON STATISTICS</div>
+            <div class="model-features">
+              <div class="feat-tag">Goals/Game</div><div class="feat-tag">Assists/Game</div>
+              <div class="feat-tag">Shots on Target</div><div class="feat-tag">Key Passes</div>
+              <div class="feat-tag">Pass Accuracy</div><div class="feat-tag">Tackles</div>
+              <div class="feat-tag">Minutes/Game</div><div class="feat-tag">Position Code</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--dim);">
+            <span class="amber bold">Output:</span> Rating 0–10 · Band (Elite/Good/Average/Poor) · Percentile Rank
+          </div>
+        </div>
+
+        <div class="model-card blue-card">
+          <div class="model-num">MODEL 03</div>
+          <div class="model-name blue">Live In-Match<br>Win Probability</div>
+          <div class="model-arch">
+            XGBoost Classifier<br>
+            Trained on 6 time snapshots per match (t=0,20,45,65,80,90 min)<br>
+            ~240,000 total training rows
+          </div>
+          <div class="model-stat-row">
+            <div>
+              <div class="model-stat-val blue">75.1%</div>
+              <div class="model-stat-label">Test Accuracy</div>
+            </div>
+            <div>
+              <div class="model-stat-val" style="color:var(--dim);font-size:18px;">0.739</div>
+              <div class="model-stat-label">Macro F1</div>
+            </div>
+          </div>
+          <div>
+            <div style="font-family:var(--font-mono); font-size:9px; color:var(--dim); margin-bottom:6px;">INPUT: 20 LIVE MATCH FEATURES</div>
+            <div class="model-features">
+              <div class="feat-tag">Current Score</div><div class="feat-tag">Goal Diff</div>
+              <div class="feat-tag">Elapsed %</div><div class="feat-tag">Shots Diff</div>
+              <div class="feat-tag">Cards</div><div class="feat-tag">Goal Rates</div>
+              <div class="feat-tag">Pre-match Prior</div>
+            </div>
+          </div>
+          <div style="font-size:11px; color:var(--dim);">
+            <span class="blue bold">Output:</span> Updated win probability every 20 min during live match
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 6 — ENSEMBLE DEEP DIVE
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-6">
+      <div class="slide-tag">05 / Ensemble Architecture</div>
+      <h2 class="section-title">HOW THE ENSEMBLE WORKS</h2>
+      <div class="divider"></div>
+      <div class="ensemble-layout">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="weight-item green">
+            <div class="weight-label">
+              <span class="weight-name">Logistic Regression</span>
+              <span class="weight-val green">34.8%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="--target-w:34.8%; background:var(--green);"></div></div>
+            <div class="small dim">Linear decision boundary, calibrated probabilities, fast inference</div>
+          </div>
+          <div class="weight-item amber">
+            <div class="weight-label">
+              <span class="weight-name">Random Forest (500 trees)</span>
+              <span class="weight-val amber">31.1%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="--target-w:31.1%; background:var(--amber);"></div></div>
+            <div class="small dim">Bagging of decision trees, robust to outliers, handles non-linearity</div>
+          </div>
+          <div class="weight-item" style="border-color:rgba(41,121,255,0.3);">
+            <div class="weight-label">
+              <span class="weight-name">XGBoost (600 rounds, lr=0.02)</span>
+              <span class="weight-val blue">34.1%</span>
+            </div>
+            <div class="bar-wrap"><div class="bar-fill" style="--target-w:34.1%; background:var(--blue2);"></div></div>
+            <div class="small dim">Gradient boosting, handles feature interactions, best on tabular data</div>
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px;">
+            <div class="mono xsmall dim" style="margin-bottom:8px;">WHY SOFT-VOTING?</div>
+            <div class="small dim" style="line-height:1.7;">
+              Each model sees different aspects of the data. Averaging probabilities rather than votes reduces <span class="white">variance</span> while retaining <span class="white">calibration</span>. The ensemble beats any single model alone because it combines complementary strengths.
+            </div>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="formula-block">
+            <div class="dim xsmall" style="margin-bottom:10px; letter-spacing:0.1em;">WEIGHT FORMULA — EXPONENTIAL F1 SCALING</div>
+weight_i = exp(F1_i × 8.0) / Σ exp(F1_j × 8.0)<br><br>
+<span style="color:var(--white);">Final probability:</span><br>
+P_ensemble(outcome) =<br>
+  0.348 × P_LR + 0.311 × P_RF + 0.341 × P_XGB<br><br>
+<span style="color:var(--white);">Prediction:</span><br>
+predicted_class = argmax(P_ensemble)
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px;">
+            <div class="mono xsmall dim" style="margin-bottom:10px;">BENCHMARK COMPARISON</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
+                  <span class="dim">Random Baseline (33.3%)</span><span class="dim mono">33.3%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:33.3%; background:var(--dimmer);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
+                  <span>Dixon-Coles 1997 Benchmark</span><span class="mono">52.0%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:52%; background:var(--amber);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:4px; font-size:11px;">
+                  <span class="green bold">Our Ensemble</span><span class="green mono bold">53.1% ↑+1.1%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:53.1%; background:var(--green);"></div></div>
+              </div>
+            </div>
+          </div>
+          <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.2); border-radius:8px; padding:14px;">
+            <div class="mono xsmall green" style="margin-bottom:6px;">WHY 53.1% IS STRONG</div>
+            <div class="small dim" style="line-height:1.7;">
+              Football is the hardest sport to predict. Top commercial models reach 55–60% after years of optimization with xG, squad depth, and bookmaker odds data. <span class="white">Our model is +20% above random guessing</span> and surpasses the foundational academic benchmark — a strong result for a senior project.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 7 — FEATURE ENGINEERING
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-7">
+      <div class="slide-tag">06 / Feature Engineering</div>
+      <h2 class="section-title">70 FEATURES BUILT PER MATCH</h2>
+      <div class="divider"></div>
+      <div class="feat-categories" style="margin-bottom:14px;">
+        <div class="feat-cat"><div class="cat-name">Team Form</div><div class="cat-count">10</div><div class="cat-list">W/D/L, Points, Goals Scored/Conceded last 5 games</div></div>
+        <div class="feat-cat"><div class="cat-name">Standings</div><div class="cat-count">8</div><div class="cat-list">Rank, Points, Goal Diff, Win Rate (home & away)</div></div>
+        <div class="feat-cat"><div class="cat-name">ELO Ratings</div><div class="cat-count">4</div><div class="cat-list">ELO home, away, difference, absolute gap</div></div>
+        <div class="feat-cat"><div class="cat-name">Head-to-Head</div><div class="cat-count">4</div><div class="cat-list">H2H win/draw/loss rates, total historical games</div></div>
+        <div class="feat-cat"><div class="cat-name">Venue Stats</div><div class="cat-count">12</div><div class="cat-list">Home/Away record, goals scored & conceded at venue</div></div>
+        <div class="feat-cat"><div class="cat-name">Shot Stats</div><div class="cat-count">6</div><div class="cat-list">Shots total, on target, corners, differentials</div></div>
+        <div class="feat-cat"><div class="cat-name">Rest Days</div><div class="cat-count">3</div><div class="cat-list">Days since last match, differential between teams</div></div>
+        <div class="feat-cat"><div class="cat-name">Derived</div><div class="cat-count">8</div><div class="cat-list">pts_per_game, attack_pressure, draw_likelihood, log_odds_ratio</div></div>
+        <div class="feat-cat"><div class="cat-name">League Context</div><div class="cat-count">2</div><div class="cat-list">League-level draw rate & home win rate</div></div>
+        <div class="feat-cat"><div class="cat-name">Odds Proxy</div><div class="cat-count">3</div><div class="cat-list">Derived probability proxies for home/draw/away</div></div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+        <div class="formula-block" style="font-size:10.5px;">
+          <div class="dim xsmall" style="margin-bottom:10px; letter-spacing:0.1em;">KEY DERIVED FEATURES</div>
+pts_per_game    = total_points / matches_played<br>
+attack_pressure = (shots_on_target + corners) / matches<br>
+draw_likelihood = 1 − |home_win_rate − away_win_rate|<br>
+elo_gap         = |elo_home − elo_away|<br>
+log_odds_ratio  = log(home_win_prob / away_win_prob)
+        </div>
+        <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:8px;">
+          <div class="mono xsmall dim">TRAINING DATASET</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <div><div style="font-family:var(--font-display); font-size:32px; color:var(--green);">40K</div><div class="small dim">historical matches</div></div>
+            <div><div style="font-family:var(--font-display); font-size:32px; color:var(--blue2);">10+</div><div class="small dim">European seasons</div></div>
+            <div><div style="font-family:var(--font-display); font-size:32px; color:var(--amber);">80%</div><div class="small dim">train split</div></div>
+            <div><div style="font-family:var(--font-display); font-size:32px; color:var(--dim);">0.85<span style="font-size:18px;">^n</span></div><div class="small dim">recency weighting</div></div>
+          </div>
+          <div class="mono xsmall dim" style="padding-top:8px; border-top:1px solid var(--border);">
+            Season weight formula: 0.85^years_ago, floor 0.30
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 8 — PERFORMANCE METRICS
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-8">
+      <div class="slide-tag">07 / Model Performance</div>
+      <h2 class="section-title">EVALUATION METRICS</h2>
+      <div class="divider"></div>
+      <div class="metrics-layout">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">
+            <div class="card green" style="text-align:center; padding:16px 10px;">
+              <div class="kpi-big" style="padding:0;">
+                <div class="val green" style="font-size:42px;">53.1%</div>
+                <div class="label">Match Accuracy</div>
+                <div class="sub green">+1.1% vs benchmark</div>
+              </div>
+            </div>
+            <div class="card blue" style="text-align:center; padding:16px 10px;">
+              <div class="kpi-big" style="padding:0;">
+                <div class="val blue" style="font-size:42px;">75.1%</div>
+                <div class="label">Live Accuracy</div>
+                <div class="sub blue">F1 = 0.739</div>
+              </div>
+            </div>
+            <div class="card amber" style="text-align:center; padding:16px 10px;">
+              <div class="kpi-big" style="padding:0;">
+                <div class="val amber" style="font-size:42px;">0.387</div>
+                <div class="label">Player RMSE</div>
+                <div class="sub amber">R² = 0.418</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="mono xsmall dim" style="margin-bottom:12px;">MATCH PREDICTOR — FULL METRICS</div>
+            <table class="metrics-table">
+              <thead><tr><th>Metric</th><th>Value</th><th>Explanation</th></tr></thead>
+              <tbody>
+                <tr class="highlight-row"><td class="green bold">Test Accuracy</td><td class="mono green">53.1%</td><td class="dim small">53.1% of predicted matches correct</td></tr>
+                <tr><td>Macro F1-Score</td><td class="mono">0.4574</td><td class="dim small">Avg F1 across 3 classes, equal weight</td></tr>
+                <tr><td>Weighted F1</td><td class="mono">0.4983</td><td class="dim small">F1 weighted by class frequency</td></tr>
+                <tr><td>CV F1 (5-fold)</td><td class="mono">0.4838 ±0.0031</td><td class="dim small">Low std — model is stable</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="card">
+            <div class="mono xsmall dim" style="margin-bottom:12px;">PLAYER RATER — REGRESSION METRICS</div>
+            <table class="metrics-table">
+              <thead><tr><th>Metric</th><th>Value</th><th>Note</th></tr></thead>
+              <tbody>
+                <tr><td class="amber bold">RMSE</td><td class="mono amber">0.387</td><td class="dim small">±0.387 rating error (scale 0–10)</td></tr>
+                <tr><td>MAE</td><td class="mono">0.278</td><td class="dim small">Less sensitive to outliers</td></tr>
+                <tr class="highlight-row"><td>R²</td><td class="mono amber">0.418</td><td class="dim small">41.8% variance explained</td></tr>
+                <tr><td class="dim">Train samples</td><td class="mono">1,151</td><td class="dim small">Players across top leagues</td></tr>
+                <tr><td class="dim">Test samples</td><td class="mono">288</td><td class="dim small">Held-out unseen players</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="mono xsmall dim" style="margin-bottom:12px;">LIVE PREDICTOR — CLASSIFICATION METRICS</div>
+            <table class="metrics-table">
+              <thead><tr><th>Metric</th><th>Value</th><th>Note</th></tr></thead>
+              <tbody>
+                <tr class="highlight-row"><td class="blue bold">Test Accuracy</td><td class="mono blue">75.1%</td><td class="dim small">Learns time-pressure relationship</td></tr>
+                <tr><td>Macro F1</td><td class="mono">0.739</td><td class="dim small">Balanced across Win/Draw/Loss</td></tr>
+                <tr><td class="dim">Training matches</td><td class="mono">39,867</td><td class="dim small"></td></tr>
+                <tr><td class="dim">Snapshots/match</td><td class="mono">6</td><td class="dim small">t=0,20,45,65,80,90 min</td></tr>
+                <tr><td class="dim">Total rows</td><td class="mono">~240,000</td><td class="dim small"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.2); border-radius:8px; padding:12px; font-size:11px; color:var(--dim); line-height:1.7;">
+            <span class="green bold">Why 75.1% for live model?</span> At minute 80 with a 2-0 scoreline, the outcome is near-certain. The model learns time-pressure relationships from 39,867 real matches — making it far more accurate than the pre-match model.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 9 — LIVE FEATURES DEMO
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-9">
+      <div class="slide-tag">08 / System Demo</div>
+      <h2 class="section-title">LIVE FEATURES</h2>
+      <div class="divider"></div>
+      <div class="demo-grid" style="flex:1;">
+        <div class="demo-feature card green">
+          <div class="demo-feature-header">
+            <h4>Predictions Board</h4>
+            <span class="pill green">LIVE</span>
+          </div>
+          <div class="match-preview">
+            <div class="match-teams">
+              <span class="team-name">Arsenal</span>
+              <span class="match-vs">vs</span>
+              <span class="team-name">Man City</span>
+            </div>
+            <div class="match-bars">
+              <div class="match-bar-row">
+                <span class="match-bar-label">Home</span>
+                <div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:42%; background:var(--green);"></div></div>
+                <span class="match-bar-pct">42%</span>
+              </div>
+              <div class="match-bar-row">
+                <span class="match-bar-label">Draw</span>
+                <div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:25%; background:var(--amber);"></div></div>
+                <span class="match-bar-pct">25%</span>
+              </div>
+              <div class="match-bar-row">
+                <span class="match-bar-label">Away</span>
+                <div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:33%; background:var(--blue2);"></div></div>
+                <span class="match-bar-pct">33%</span>
+              </div>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li>Select any of 7 leagues — predictions load instantly</li>
+            <li>Match cards show outcome chip + probability bars</li>
+            <li>Results cached 30 min to preserve API quota</li>
+          </ul>
+        </div>
+
+        <div class="demo-feature card blue">
+          <div class="demo-feature-header">
+            <h4>AI Accuracy Tracker</h4>
+            <span class="pill blue">LIVE</span>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:8px; padding:14px; text-align:center;">
+            <div id="accuracy-counter" class="counter-anim green">0%</div>
+            <div class="small dim">Current Prediction Accuracy</div>
+            <div style="display:flex; gap:8px; justify-content:center; margin-top:10px; font-family:var(--font-mono); font-size:10px; color:var(--dim);">
+              <span>✓ <span class="green">Logged to PostgreSQL</span></span>
+              <span>·</span>
+              <span>Auto-resolved on FT</span>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li>Navbar pill shows live accuracy percentage</li>
+            <li>Last 7 days trend + full prediction history table</li>
+            <li>All predictions logged & resolved automatically</li>
+          </ul>
+        </div>
+
+        <div class="demo-feature card amber">
+          <div class="demo-feature-header">
+            <h4>Player Detail & AI Rating</h4>
+            <span class="pill amber">LIVE</span>
+          </div>
+          <div style="background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:8px; padding:12px; display:flex; gap:14px; align-items:center;">
+            <div style="text-align:center;">
+              <div style="font-family:var(--font-display); font-size:42px; color:var(--amber);">8.4</div>
+              <div class="mono xsmall" style="color:var(--amber);">ELITE</div>
+              <div class="mono xsmall dim">94th percentile</div>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+              <div class="match-bar-row"><span style="font-size:10px;color:var(--dim);min-width:60px;">Shooting</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:88%;background:var(--amber);"></div></div></div>
+              <div class="match-bar-row"><span style="font-size:10px;color:var(--dim);min-width:60px;">Passing</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:72%;background:var(--blue2);"></div></div></div>
+              <div class="match-bar-row"><span style="font-size:10px;color:var(--dim);min-width:60px;">Dribbling</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:85%;background:var(--green);"></div></div></div>
+              <div class="match-bar-row"><span style="font-size:10px;color:var(--dim);min-width:60px;">Defending</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:40%;background:var(--dim);"></div></div></div>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li>pickMainStats() — selects correct top-7 league entry</li>
+            <li>Fatigue & injury risk analysis</li>
+            <li>Performance radar chart (6 dimensions)</li>
+          </ul>
+        </div>
+
+        <div class="demo-feature card purple">
+          <div class="demo-feature-header">
+            <h4>Real-time & Power Rankings</h4>
+            <span class="pill purple">LIVE</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; background:rgba(0,0,0,0.2); border:1px solid var(--border); border-radius:8px; padding:12px;">
+            <div style="font-size:10.5px;">
+              <div class="mono xsmall dim" style="margin-bottom:6px;">LIVE SOCKET.IO</div>
+              <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;"><span style="color:var(--green);font-size:16px;">●</span><span class="dim small">Goal notification fired</span></div>
+              <div style="display:flex; align-items:center; gap:6px;"><span style="color:var(--amber);font-size:16px;">●</span><span class="dim small">Score updated in-place</span></div>
+            </div>
+            <div style="font-size:10.5px;">
+              <div class="mono xsmall dim" style="margin-bottom:6px;">POWER RANKINGS</div>
+              <div style="display:flex; gap:4px; flex-direction:column;">
+                <div class="match-bar-row"><span style="min-width:50px;font-size:9px;color:var(--dim);">Man City</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:92%;background:var(--blue2);"></div></div></div>
+                <div class="match-bar-row"><span style="min-width:50px;font-size:9px;color:var(--dim);">Arsenal</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:86%;background:var(--green);"></div></div></div>
+                <div class="match-bar-row"><span style="min-width:50px;font-size:9px;color:var(--dim);">Liverpool</span><div class="bar-wrap" style="flex:1;"><div class="bar-fill" style="--target-w:84%;background:var(--amber);"></div></div></div>
+              </div>
+            </div>
+          </div>
+          <ul class="feature-list">
+            <li>Socket.io pushes goal alerts without page refresh</li>
+            <li>AI-computed team strength per league (ELO + form)</li>
+            <li>Title race predictions based on AI power scores</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 10 — FATIGUE & INJURY MODULE
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-10">
+      <div class="slide-tag">09 / Fatigue & Injury Module</div>
+      <h2 class="section-title">RULE-BASED ANALYTICS MODULE</h2>
+      <div class="divider"></div>
+      <div style="flex:1; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+
+        <!-- LEFT — explanation + formulas -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+
+          <div style="background:rgba(255,82,82,0.05); border:1px solid rgba(255,82,82,0.2); border-radius:10px; padding:16px;">
+            <div class="mono xsmall red" style="margin-bottom:8px; letter-spacing:0.12em;">IMPORTANT CLARIFICATION FOR DEFENSE</div>
+            <div style="font-size:13px; font-weight:600; color:var(--white); margin-bottom:8px; line-height:1.5;">
+              This is <span class="red">not</span> a trained ML model — it is a <span class="green">weighted rule-based formula</span> implemented directly in <span class="mono" style="color:var(--amber);">aiController.js:733</span>
+            </div>
+            <div style="font-size:11px; color:var(--dim); line-height:1.7;">
+              No <span class="mono" style="color:var(--amber);">.pkl</span> file. No training data. No scikit-learn. The fatigue and injury risk module uses a weighted scoring system derived from sports science principles — because the ground truth injury labels needed to train a supervised model were not available in our data source (API-Football does not provide historical injury outcome data per player).
+            </div>
+          </div>
+
+          <div class="formula-block" style="font-size:10.5px; line-height:2;">
+            <div class="dim xsmall" style="margin-bottom:10px; letter-spacing:0.1em;">FATIGUE SCORE FORMULA — aiController.js:733</div>
+<span style="color:var(--white);">fatigueScore</span> = (<br>
+  <span style="color:var(--green);">0.45</span> × minutes_intensity   <span class="dim">← mins_played / (apps × 90)</span><br>
+  <span style="color:var(--blue2);">0.30</span> × starter_workload    <span class="dim">← lineups / appearances</span><br>
+  <span style="color:var(--amber);">0.15</span> × age_fatigue         <span class="dim">← (age − 22) / (38 − 22)</span><br>
+  <span style="color:var(--red);">0.10</span>  × card_load           <span class="dim">← (yellow×0.2 + red×0.6) / 3</span><br>
+) × 100
+          </div>
+
+          <div class="formula-block" style="font-size:10.5px; line-height:2;">
+            <div class="dim xsmall" style="margin-bottom:10px; letter-spacing:0.1em;">INJURY RISK FORMULA</div>
+<span style="color:var(--white);">injuryPct</span> =<br>
+  positionBase                          <span class="dim">← GK=7, DEF=14, MID=12, ATT=16</span><br>
+  + fatigueScore × 0.38 × <span style="color:var(--green);">0.40</span>    <span class="dim">← fatigue load</span><br>
+  + (age−30) × 1.8 × <span style="color:var(--blue2);">0.30</span>         <span class="dim">← age factor (age &gt; 30 only)</span><br>
+  + (minsIntensity−0.75)×35 × <span style="color:var(--amber);">0.20</span> <span class="dim">← workload bonus</span><br>
+  + (yellow×0.8 + red×2.5) × <span style="color:var(--red);">0.10</span>  <span class="dim">← card risk</span>
+          </div>
+        </div>
+
+        <!-- RIGHT — interactive demo + weight breakdown -->
+        <div style="display:flex; flex-direction:column; gap:12px;">
+
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px;">
+            <div class="mono xsmall dim" style="margin-bottom:14px;">COMPONENT WEIGHT BREAKDOWN</div>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12px;">
+                  <span>Minutes Intensity <span class="dim small">(primary driver)</span></span>
+                  <span class="green mono bold">45%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:45%; background:var(--green);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12px;">
+                  <span>Starter Workload <span class="dim small">(selection load)</span></span>
+                  <span class="blue mono bold">30%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:30%; background:var(--blue2);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12px;">
+                  <span>Age Degradation Curve</span>
+                  <span class="amber mono bold">15%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:15%; background:var(--amber);"></div></div>
+              </div>
+              <div>
+                <div style="display:flex; justify-content:space-between; margin-bottom:5px; font-size:12px;">
+                  <span>Disciplinary Load</span>
+                  <span class="red mono bold">10%</span>
+                </div>
+                <div class="bar-wrap"><div class="bar-fill" style="--target-w:10%; background:var(--red);"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:10px; padding:18px;">
+            <div class="mono xsmall dim" style="margin-bottom:12px;">POSITION BASE INJURY RISK</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div style="text-align:center; background:rgba(0,0,0,0.2); border-radius:8px; padding:12px;">
+                <div style="font-family:var(--font-display); font-size:32px; color:var(--green);">7%</div>
+                <div class="mono xsmall dim">Goalkeeper</div>
+                <div style="font-size:9.5px; color:var(--dim); margin-top:4px;">Lowest risk — limited physical contact</div>
+              </div>
+              <div style="text-align:center; background:rgba(0,0,0,0.2); border-radius:8px; padding:12px;">
+                <div style="font-family:var(--font-display); font-size:32px; color:var(--blue2);">14%</div>
+                <div class="mono xsmall dim">Defender</div>
+                <div style="font-size:9.5px; color:var(--dim); margin-top:4px;">High — tackles, headers, aerial duels</div>
+              </div>
+              <div style="text-align:center; background:rgba(0,0,0,0.2); border-radius:8px; padding:12px;">
+                <div style="font-family:var(--font-display); font-size:32px; color:var(--amber);">12%</div>
+                <div class="mono xsmall dim">Midfielder</div>
+                <div style="font-size:9.5px; color:var(--dim); margin-top:4px;">Moderate — high distance covered</div>
+              </div>
+              <div style="text-align:center; background:rgba(0,0,0,0.2); border-radius:8px; padding:12px;">
+                <div style="font-family:var(--font-display); font-size:32px; color:var(--red);">16%</div>
+                <div class="mono xsmall dim">Attacker</div>
+                <div style="font-size:9.5px; color:var(--dim); margin-top:4px;">Highest — explosive sprints, contact</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="background:rgba(0,230,118,0.04); border:1px solid rgba(0,230,118,0.15); border-radius:8px; padding:14px;">
+            <div class="mono xsmall green" style="margin-bottom:6px;">DEFENSE TALKING POINT</div>
+            <div style="font-size:11px; color:var(--dim); line-height:1.7; font-style:italic;">
+              "The fatigue and injury risk module uses a <span style="color:var(--white);">weighted rule-based model</span> derived from sports science principles — minutes intensity, starter workload, age degradation curves, and disciplinary load — rather than a trained ML model, since the ground truth injury labels needed for supervised learning were not available in our data source."
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 11 — TECH STACK
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-11-tech">
+      <div class="slide-tag">10 / Technical Stack</div>
+      <h2 class="section-title">FULL-STACK BREAKDOWN</h2>
+      <div class="divider"></div>
+      <div style="flex:1; display:flex; flex-direction:column; gap:12px;">
+        <table class="tech-table">
+          <thead><tr><th>LAYER</th><th>TECHNOLOGY</th><th>VERSION / CONFIG</th><th>PURPOSE</th><th>TIER</th></tr></thead>
+          <tbody>
+            <tr><td class="bold">Frontend</td><td class="mono green">React (CRA)</td><td class="mono dim">v18</td><td class="dim">Multi-page dashboard, component architecture</td><td><span class="tech-layer-badge" style="background:rgba(41,121,255,0.1);color:var(--blue2);">FE</span></td></tr>
+            <tr><td>Routing</td><td class="mono green">react-router-dom</td><td class="mono dim">v6</td><td class="dim">Client-side navigation, protected routes</td><td><span class="tech-layer-badge" style="background:rgba(41,121,255,0.1);color:var(--blue2);">FE</span></td></tr>
+            <tr><td>Charts</td><td class="mono green">Recharts</td><td class="mono dim">—</td><td class="dim">Performance visualizations, radar charts</td><td><span class="tech-layer-badge" style="background:rgba(41,121,255,0.1);color:var(--blue2);">FE</span></td></tr>
+            <tr><td>Real-time</td><td class="mono green">Socket.io</td><td class="mono dim">client+server</td><td class="dim">Live match updates, goal notifications</td><td><span class="tech-layer-badge" style="background:rgba(41,121,255,0.1);color:var(--blue2);">FE</span></td></tr>
+            <tr><td class="bold">Backend</td><td class="mono amber">Node.js + Express</td><td class="mono dim">v20 / v4</td><td class="dim">REST API, data orchestration, AI proxy</td><td><span class="tech-layer-badge" style="background:rgba(255,193,7,0.1);color:var(--amber);">BE</span></td></tr>
+            <tr><td>Database</td><td class="mono amber">PostgreSQL + pg.Pool</td><td class="mono dim">v15</td><td class="dim">Persistent storage, parameterized queries</td><td><span class="tech-layer-badge" style="background:rgba(255,193,7,0.1);color:var(--amber);">BE</span></td></tr>
+            <tr><td>Scheduler</td><td class="mono amber">node-cron</td><td class="mono dim">—</td><td class="dim">Live sync every 5min, predictions every 30min</td><td><span class="tech-layer-badge" style="background:rgba(255,193,7,0.1);color:var(--amber);">BE</span></td></tr>
+            <tr><td class="bold">AI Service</td><td class="mono" style="color:var(--green);">Python FastAPI</td><td class="mono dim">v0.100+</td><td class="dim">ML model serving microservice on :8001</td><td><span class="tech-layer-badge" style="background:rgba(0,230,118,0.1);color:var(--green);">AI</span></td></tr>
+            <tr><td>Models</td><td class="mono" style="color:var(--green);">scikit-learn + XGBoost</td><td class="mono dim">joblib .pkl</td><td class="dim">Training, serialization, inference</td><td><span class="tech-layer-badge" style="background:rgba(0,230,118,0.1);color:var(--green);">AI</span></td></tr>
+            <tr><td>Ext. API</td><td class="mono" style="color:var(--purple);">API-Football v3</td><td class="mono dim">api-sports.io</td><td class="dim">Live data: fixtures, standings, players, scores</td><td><span class="tech-layer-badge" style="background:rgba(124,77,255,0.1);color:var(--purple);">EXT</span></td></tr>
+            <tr><td>Auth</td><td class="mono red">JWT + bcrypt</td><td class="mono dim">7-day expiry</td><td class="dim">Secure authentication, role-based access</td><td><span class="tech-layer-badge" style="background:rgba(255,82,82,0.1);color:var(--red);">SEC</span></td></tr>
+          </tbody>
+        </table>
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--green);">30+</div>
+            <div class="small dim">REST endpoints</div>
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--amber);">85%</div>
+            <div class="small dim">cache hit rate</div>
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--blue2);">&lt;3s</div>
+            <div class="small dim">prediction response</div>
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-family:var(--font-display); font-size:28px; color:var(--purple);">&lt;5m</div>
+            <div class="small dim">live update latency</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 12 — GANTT CHART
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-12-gantt">
+      <div class="slide-tag">11 / Project Timeline</div>
+      <h2 class="section-title">GANTT CHART</h2>
+      <div class="divider"></div>
+      <div style="overflow-x:auto; flex:1;">
+        <table class="gantt-table" style="min-width:700px;">
+          <thead>
+            <tr>
+              <th style="width:180px;">TASK</th>
+              <th>OCT</th><th>NOV</th><th>DEC</th><th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th>
+            </tr>
+          </thead>
+          <tbody id="gantt-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 13 — CHALLENGES OVERCOME
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-13-challenges">
+      <div class="slide-tag">12 / Challenges Overcome</div>
+      <h2 class="section-title">PROBLEMS & SOLUTIONS</h2>
+      <div class="divider"></div>
+      <div class="challenges-grid" style="flex:1;">
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Wrong leagues appearing (Algerian "Ligue 1")</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Switched from name-matching to <span class="mono" style="color:var(--green);">ID-only matching</span> against a hardcoded list of supported league IDs. Name collisions impossible.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Login broken — undefined stored in localStorage</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Fixed <span class="mono" style="color:var(--green);">AuthContext</span> to unwrap nested <span class="mono" style="color:var(--amber);">{ success, data }</span> API response before storing token.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Accuracy showing 30.8% (non-top-7 pollution)</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text"><span class="mono" style="color:var(--green);">predictionLogger</span> now filters to supported league IDs only before logging. Accuracy accurately reflects top-7 leagues.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">AI port conflict — port 8000 occupied</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Moved FastAPI microservice to <span class="mono" style="color:var(--amber);">port 8001</span>, updated all <span class="mono" style="color:var(--green);">.env</span> references and proxy config in backend.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Wrong player stats (Community Shield data)</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Built <span class="mono" style="color:var(--green);">pickMainStats()</span> — selects the top-7 league entry with the highest appearance count per player. Community Shield ignored.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Current season hardcoded as 2026</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">All controllers now call <span class="mono" style="color:var(--green);">footballApi.getCurrentSeason()</span> which correctly returns 2025 from live API.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">Standings showing zero data</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Fixed season parameter passing across all standings controllers — was not forwarded to the API-Football request builder.</span></div>
+        </div>
+        <div class="challenge-item">
+          <div class="ch-problem"><span class="ch-x">✕</span><span class="ch-prob-text">F1 Macro biased by Draw class imbalance</span></div>
+          <div class="ch-solution"><span class="ch-arrow">→</span><span class="ch-sol-text">Added stratified train/test split, reported both Macro F1 (<span class="mono amber">0.4574</span>) and Weighted F1 (<span class="mono amber">0.4983</span>) to show the imbalance clearly.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 14 — FUTURE WORK
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-14-future">
+      <div class="slide-tag">13 / Planned Improvements</div>
+      <h2 class="section-title">DEFENSE IV ROADMAP</h2>
+      <div class="divider"></div>
+      <div class="future-grid" style="flex:1;">
+        <div class="future-item card blue">
+          <div class="fi-header">
+            <h4>Probability Calibration</h4>
+            <span class="pill blue">PLANNED</span>
+          </div>
+          <div class="desc">Apply Platt Scaling (sigmoid calibration) or isotonic regression to raw ensemble probabilities. Currently the model is overconfident on strong favorites — a "60% prediction" should mean 60% actual win rate, not 72%.</div>
+          <div class="impact">
+            <span class="impact-label">Expected Impact:</span>
+            <span class="impact-val">Better reliability · Improved Brier Score</span>
+          </div>
+        </div>
+        <div class="future-item card green">
+          <div class="fi-header">
+            <h4>Expected Goals (xG) Integration</h4>
+            <span class="pill green">PLANNED</span>
+          </div>
+          <div class="desc">Add xG as input features — xG measures shot quality and volume rather than actual goals, which include luck. A team can win 3–0 with poor xG or lose 0–1 with dominant xG. Adding xG captures true team quality.</div>
+          <div class="impact">
+            <span class="impact-label">Expected Impact:</span>
+            <span class="impact-val green">+1–2% accuracy improvement</span>
+          </div>
+        </div>
+        <div class="future-item card amber">
+          <div class="fi-header">
+            <h4>Deploy a mobile application</h4>
+            <span class="pill amber">PLANNED</span>
+          </div>
+          <div class="desc">We will start developing a mobile application to make our AI-powered football analytics accessible on the go.</div>
+          <div class="impact">
+            <span class="impact-label">Expected Impact:</span>
+            <span class="impact-val amber">Reach more people.</span>
+          </div>
+        </div>
+        <div class="future-item card red">
+          <div class="fi-header">
+            <h4>Position-Specific Player Rating</h4>
+            <span class="pill red">PLANNED</span>
+          </div>
+          <div class="desc">Separate feature sets per position: GK (saves, clean sheets), DEF (clearances, tackles), MID (key passes, passing), FWD (conversion rate, shots on target). Current model uses same features for all positions, limiting R².</div>
+          <div class="impact">
+            <span class="impact-label">Expected Impact:</span>
+            <span class="impact-val red">R² improves from 0.418 → ~0.55+</span>
+          </div>
+        </div>
+      </div>
+      <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; margin-top:12px; display:flex; gap:20px; align-items:center;">
+        <span class="pill dim">DEFENSE IV</span>
+        <span class="small dim">Full technical report · Cloud deployment (Render/Railway) · API documentation · User manual</span>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════
+         SLIDE 15 — CONCLUSION
+    ══════════════════════════════════════════ -->
+    <div class="slide" id="slide-15-conclusion">
+      <div class="slide-tag">14 / Conclusion</div>
+      <h2 class="section-title">WHAT WE ACHIEVED</h2>
+      <div class="divider"></div>
+      <div class="conclusion-layout" style="flex:1;">
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="conclusion-stats">
+            <div class="conc-stat"><div class="val green">3</div><div class="label">AI Models Deployed</div></div>
+            <div class="conc-stat"><div class="val blue">7</div><div class="label">Leagues Covered</div></div>
+            <div class="conc-stat"><div class="val amber">40K</div><div class="label">Matches Trained On</div></div>
+            <div class="conc-stat"><div class="val" style="color:var(--purple);">12</div><div class="label">Systems Live</div></div>
+          </div>
+          <div style="background:rgba(0,230,118,0.05); border:1px solid rgba(0,230,118,0.25); border-radius:10px; padding:18px;">
+            <div class="mono xsmall green" style="margin-bottom:10px; letter-spacing:0.1em;">ACADEMIC CONTRIBUTION</div>
+            <div style="font-size:18px; font-weight:700; line-height:1.4; color:var(--white);">
+              53.1% match prediction accuracy<br>
+              <span class="green">+1.1% above Dixon-Coles 1997</span>
+            </div>
+            <div class="small dim" style="margin-top:10px; line-height:1.7;">
+              Ensemble approach combining 3 model families reduces both bias and variance.
+              Live model achieves <span class="white">75.1%</span> by incorporating match-state temporal features.
+              All predictions logged and evaluated transparently — no accuracy theater.
+            </div>
+          </div>
+          <div style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:14px;">
+            <div class="mono xsmall dim" style="margin-bottom:8px;">DEFENSE MILESTONES COMPLETE</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="pill green">Defense I ✓ Foundation</span>
+              <span class="pill green">Defense II ✓ Data & Frontend</span>
+              <span class="pill blue">Defense III ✓ AI & Intelligence</span>
+              <span class="pill dim">Defense IV → Calibration & Deploy</span>
+            </div>
+          </div>
+        </div>
+        <div class="conclusion-right">
+          <div class="conc-point card green">
+            <div class="icon">🤖</div>
+            <div>
+              <h4>Production-Ready AI System</h4>
+              <p>3 trained ML models served via FastAPI microservice, integrated into a full production stack with PostgreSQL logging and automatic prediction resolution.</p>
+            </div>
+          </div>
+          <div class="conc-point card blue">
+            <div class="icon">⚡</div>
+            <div>
+              <h4>Real-Time Data Pipeline</h4>
+              <p>Socket.io WebSocket delivering live goal notifications, node-cron jobs syncing data every 5–30 minutes, with an 85% cache hit rate protecting the API quota.</p>
+            </div>
+          </div>
+          <div class="conc-point card amber">
+            <div class="icon">📈</div>
+            <div>
+              <h4>Honest Performance Tracking</h4>
+              <p>Every prediction is logged to PostgreSQL with timestamp, probabilities, and predicted outcome. Auto-resolved on full-time with a transparent accuracy percentage in the navbar.</p>
+            </div>
+          </div>
+          <div class="conc-point" style="background:rgba(0,230,118,0.04); border:1px solid rgba(0,230,118,0.15); border-radius:8px; padding:14px 16px;">
+            <div class="icon">🎯</div>
+            <div>
+              <h4>Next: Defense IV</h4>
+              <p>Probability calibration (Platt Scaling) · xG feature integration (+1–2%) · Bookmaker odds features (+2–3%) · Position-specific rating model · Cloud deployment.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /slides -->
+
+  <!-- CONTROLS -->
+  <div id="controls">
+    <div class="slide-title-label" id="slide-title-label"></div>
+    <div class="slide-dots" id="dots"></div>
+    <div class="nav-btns">
+      <div class="key-hint">
+        <span class="key">←</span><span class="key">→</span> navigate
+        <span class="key">F</span> fullscreen
+      </div>
+      <button class="nav-btn" id="btn-prev">← PREV</button>
+      <button class="nav-btn" id="btn-next">NEXT →</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<script>
+// ── SLIDE TITLES ──────────────────────────────────────────────────────────────
+const TITLES = [
+  "Title Slide",
+  "SMART Objectives",
+  "Problem & Solution",
+  "System Architecture",
+  "Database Schema",
+  "Machine Learning Models",
+  "Ensemble Deep Dive",
+  "Feature Engineering",
+  "Evaluation Metrics",
+  "Live Features Demo",
+  "Fatigue & Injury Module",
+  "Full Tech Stack",
+  "Project Gantt Chart",
+  "Challenges Overcome",
+  "Defense IV Roadmap",
+  "Conclusion",
+];
+
+const TOTAL = TITLES.length;
+let current = 0;
+let animating = false;
+
+// ── GANTT DATA ────────────────────────────────────────────────────────────────
+const ganttRows = [
+  { task: "System Design & DB Schema", bars: [1,1,0,0,0,0,0], milestone: false },
+  { task: "Auth + Backend Setup",       bars: [0,1,1,0,0,0,0], milestone: false },
+  { task: "API-Football Integration",   bars: [0,1,1,0,0,0,0], milestone: false },
+  { task: "→ DEFENSE I",               bars: [0,0,1,0,0,0,0], milestone: true  },
+  { task: "Match Data Pipeline",        bars: [0,0,0,1,0,0,0], milestone: false },
+  { task: "Frontend Pages",             bars: [0,0,0,1,1,0,0], milestone: false },
+  { task: "Player / Team Pages",        bars: [0,0,0,0,1,0,0], milestone: false },
+  { task: "Socket.io Real-Time",        bars: [0,0,0,0,1,0,0], milestone: false },
+  { task: "Admin Panel + Favorites",    bars: [0,0,0,0,1,0,0], milestone: false },
+  { task: "→ DEFENSE II",              bars: [0,0,0,0,0,1,0], milestone: true  },
+  { task: "Historical Data + Features", bars: [0,0,0,0,0,1,0], milestone: false },
+  { task: "Model Training (3 models)", bars: [0,0,0,0,0,1,0], milestone: false },
+  { task: "FastAPI Microservice",       bars: [0,0,0,0,0,1,0], milestone: false },
+  { task: "Predictions Board UI",       bars: [0,0,0,0,0,1,1], milestone: false },
+  { task: "Accuracy Tracking",          bars: [0,0,0,0,0,0,1], milestone: false },
+  { task: "UI Polish + Bug Fixes",      bars: [0,0,0,0,0,0,1], milestone: false },
+  { task: "→ DEFENSE III",             bars: [0,0,0,0,0,0,1], milestone: true  },
+  { task: "Calibration + xG + Odds",   bars: [0,0,0,0,0,0,0], milestone: false },
+  { task: "Final Report + Deploy",      bars: [0,0,0,0,0,0,0], milestone: false },
+  { task: "→ DEFENSE IV",             bars: [0,0,0,0,0,0,0], milestone: true  },
+];
+
+const colors = ['#2979ff','#2979ff','#2979ff',null,
+                 '#ffc107','#ffc107','#ffc107','#ffc107','#ffc107',null,
+                 '#00e676','#00e676','#00e676','#00e676','#00e676','#00e676',null,
+                 '#374151','#374151',null];
+
+function buildGantt() {
+  const tbody = document.getElementById('gantt-body');
+  ganttRows.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    if (row.milestone) {
+      tr.innerHTML = `<td colspan="8" style="padding:0;">
+        <div class="gantt-milestone" style="margin:2px 0;">${row.task}</div>
+      </td>`;
+    } else {
+      let tds = `<td class="task-name" style="font-size:11px;">${row.task}</td>`;
+      row.bars.forEach((b, j) => {
+        if (b) {
+          tds += `<td class="gantt-bar-cell"><div class="gantt-block" style="background:${colors[i]};opacity:0.8;width:80%;"></div></td>`;
+        } else {
+          tds += `<td></td>`;
+        }
+      });
+      tr.innerHTML = tds;
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+// ── DOTS ──────────────────────────────────────────────────────────────────────
+function buildDots() {
+  const container = document.getElementById('dots');
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.onclick = () => goTo(i);
+    container.appendChild(d);
+  }
+}
+
+function updateDots() {
+  document.querySelectorAll('.dot').forEach((d, i) => {
+    d.className = 'dot' + (i === current ? ' active' : '');
+  });
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function goTo(idx, dir) {
+  if (animating || idx === current || idx < 0 || idx >= TOTAL) return;
+  animating = true;
+  const slides = document.querySelectorAll('.slide');
+  const fromSlide = slides[current];
+  const toSlide   = slides[idx];
+
+  fromSlide.classList.add('exit-left');
+  fromSlide.classList.remove('active');
+
+  setTimeout(() => {
+    fromSlide.classList.remove('exit-left');
+    toSlide.classList.add('active');
+    current = idx;
+    updateUI();
+    animating = false;
+    triggerSlideEffects(idx);
+  }, 200);
+
+  toSlide.style.transform = 'translateX(60px)';
+  toSlide.style.opacity = '0';
+  toSlide.classList.add('active');
+  requestAnimationFrame(() => {
+    toSlide.style.transform = '';
+    toSlide.style.opacity = '';
+  });
+}
+
+function updateUI() {
+  document.getElementById('current-num').textContent = current + 1;
+  document.getElementById('slide-title-label').textContent = TITLES[current];
+  document.getElementById('progress-bar').style.width = ((current + 1) / TOTAL * 100) + '%';
+  document.getElementById('btn-prev').disabled = current === 0;
+  document.getElementById('btn-next').disabled = current === TOTAL - 1;
+  updateDots();
+}
+
+// ── SLIDE EFFECTS ─────────────────────────────────────────────────────────────
+function triggerSlideEffects(idx) {
+  // Trigger bar animations (they're CSS-based via .slide.active)
+  // Accuracy counter for slide 10 (index 9)
+  if (idx === 9) {
+    const el = document.getElementById('accuracy-counter');
+    if (el) animateCounter(el, 0, 53.1, 1400, '%');
+  }
+}
+
+function animateCounter(el, from, to, duration, suffix) {
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const ease = t < 0.5 ? 2*t*t : -1+(4-2*t)*t;
+    el.textContent = (from + (to - from) * ease).toFixed(1) + suffix;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+// ── KEYBOARD ──────────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+    e.preventDefault(); goTo(current + 1);
+  }
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+    e.preventDefault(); goTo(current - 1);
+  }
+  if (e.key === 'f' || e.key === 'F') {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }
+});
+
+document.getElementById('btn-next').onclick = () => goTo(current + 1);
+document.getElementById('btn-prev').onclick = () => goTo(current - 1);
+
+// ── TOUCH SWIPE ───────────────────────────────────────────────────────────────
+let touchStartX = 0;
+document.getElementById('slides').addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].clientX; });
+document.getElementById('slides').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) dx < 0 ? goTo(current + 1) : goTo(current - 1);
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+buildDots();
+buildGantt();
+updateUI();
+triggerSlideEffects(0);
+</script>
+</body>
+</html>

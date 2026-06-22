@@ -1,0 +1,428 @@
+/* ── Page Layout ─────────────────────────────────────────────────────────────── */
+.cal-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 28px 16px 60px;
+}
+
+.cal-header {
+  margin-bottom: 24px;
+}
+
+.cal-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text-primary);
+  margin: 0 0 4px;
+}
+
+.cal-header p {
+  color: #64748b;
+  font-size: 13px;
+  margin: 0;
+}
+
+/* ── Day Strip ───────────────────────────────────────────────────────────────── */
+.cal-strip-section {
+  margin-bottom: 20px;
+  background: var(--bg-elevated);
+  border-radius: 14px;
+  padding: 12px 8px;
+  border: 1px solid var(--border-default);
+}
+
+.cal-day-strip-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-week-btn {
+  background: var(--border-default);
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.cal-week-btn:hover {
+  background: #00f2ff;
+  color: #fff;
+}
+
+.cal-day-strip {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  justify-content: space-between;
+}
+
+.cal-day-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  color: #64748b;
+  transition: all 0.15s;
+  position: relative;
+}
+
+.cal-day-btn:hover {
+  background: var(--border-default);
+  color: #e2e8f0;
+}
+
+.cal-day-btn.active {
+  background: #00f2ff;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+
+.cal-day-btn.today:not(.active) {
+  border-color: #00f2ff;
+  color: #60a5fa;
+}
+
+.cal-day-dow {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.cal-day-num {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.cal-today-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  position: absolute;
+  bottom: 4px;
+}
+
+/* ── Date Label ──────────────────────────────────────────────────────────────── */
+.cal-date-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  padding: 0 2px;
+}
+
+.cal-date-text {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.cal-match-count {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.cal-live-pill {
+  background: #dc2626;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.5px;
+  animation: pulse-live 1.5s infinite;
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.65; }
+}
+
+/* ── League Group ────────────────────────────────────────────────────────────── */
+.cal-leagues {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cal-league-group {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.cal-league-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--bg-base);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.cal-league-logo {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cal-league-logo-placeholder {
+  width: 24px;
+  height: 24px;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cal-league-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.cal-league-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #e2e8f0;
+  display: block;
+}
+
+.cal-league-country {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.cal-league-count {
+  font-size: 11px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.cal-league-matches {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Match Card ──────────────────────────────────────────────────────────────── */
+.cal-match-card {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  text-decoration: none;
+  border-bottom: 1px solid #1a2744;
+  transition: background 0.15s;
+  gap: 12px;
+}
+
+.cal-match-card:last-child {
+  border-bottom: none;
+}
+
+.cal-match-card:hover {
+  background: #263354;
+}
+
+.cal-match-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.cal-match-home {
+  justify-content: flex-end;
+}
+
+.cal-match-away {
+  justify-content: flex-start;
+}
+
+.cal-team-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 140px;
+}
+
+.cal-team-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.cal-team-logo-placeholder {
+  width: 28px;
+  height: 28px;
+  background: var(--border-default);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Center (score / vs / status) ────────────────────────────────────────────── */
+.cal-match-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  min-width: 72px;
+}
+
+.cal-score {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.cal-score-live {
+  color: #4ade80;
+}
+
+.cal-score-sep {
+  font-size: 16px;
+  color: #64748b;
+}
+
+.cal-match-vs {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 1px;
+}
+
+/* ── Status Badges ───────────────────────────────────────────────────────────── */
+.cal-status-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 8px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.cal-status-live {
+  background: #14532d;
+  color: #4ade80;
+  animation: pulse-live 1.5s infinite;
+}
+
+.cal-status-ft {
+  background: var(--bg-elevated);
+  color: #64748b;
+  border: 1px solid var(--border-default);
+}
+
+.cal-status-ns {
+  background: #1e3a5f;
+  color: #60a5fa;
+}
+
+.cal-status-canc {
+  background: #450a0a;
+  color: #f87171;
+}
+
+/* ── Loading / Empty / Error ─────────────────────────────────────────────────── */
+.cal-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.cal-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--border-default);
+  border-top-color: #00f2ff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.cal-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+}
+
+.cal-empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+}
+
+.cal-empty p {
+  font-size: 15px;
+  margin: 0 0 6px;
+  color: #64748b;
+}
+
+.cal-empty-sub {
+  font-size: 12px;
+  color: var(--border-default) !important;
+}
+
+.cal-error {
+  background: #450a0a;
+  border: 1px solid #7f1d1d;
+  color: #fca5a5;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin: 20px 0;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .cal-team-name { max-width: 80px; font-size: 11px; }
+  .cal-team-logo { width: 22px; height: 22px; }
+  .cal-score { font-size: 16px; }
+  .cal-match-center { min-width: 56px; }
+  .cal-day-num { font-size: 15px; }
+  .cal-match-card { padding: 11px 10px; }
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+  .cal-page { padding: 16px 12px 40px; }
+  .cal-header h1 { font-size: 20px; }
+  .cal-week-btn { width: 26px; height: 26px; font-size: 16px; }
+  .cal-day-btn { padding: 6px 2px 4px; }
+}

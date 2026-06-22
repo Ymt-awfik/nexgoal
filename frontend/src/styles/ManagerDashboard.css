@@ -1,0 +1,815 @@
+/* ============================================================
+   Manager Dashboard — Dark Theme (matches var(--bg-base) palette)
+   ============================================================ */
+
+.manager-dashboard {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  color: var(--text-primary);
+  animation: fadeInUp 0.4s ease both;
+}
+
+/* ── Page Header ──────────────────────────────────────────── */
+.manager-header {
+  margin-bottom: 28px;
+}
+
+.manager-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  background: linear-gradient(135deg, var(--text-primary) 30%, #93c5fd 70%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.manager-header p {
+  font-size: 14px;
+  color: #64748b;
+  margin: 0;
+}
+
+/* ── League + Team Selectors ──────────────────────────────── */
+.manager-selectors {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+  padding: 20px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+}
+
+.manager-select {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.manager-select label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.manager-select select {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+
+.manager-select select:focus {
+  outline: none;
+  border-color: #38d9e5;
+}
+
+.manager-select select:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Tabs ─────────────────────────────────────────────────── */
+.manager-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border-default);
+  margin-bottom: 24px;
+  overflow-x: auto;
+}
+
+.manager-tab-btn {
+  padding: 11px 22px;
+  border: none;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: #64748b;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: -2px;
+  transition: all 0.15s;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.manager-tab-btn:hover { color: #93c5fd; }
+.manager-tab-btn.active {
+  color: #60a5fa;
+  border-bottom-color: #38d9e5;
+}
+
+/* ── Section Card ─────────────────────────────────────────── */
+.manager-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.manager-card h2 {
+  font-size: 13px;
+  font-weight: 700;
+  color: #60a5fa;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin: 0 0 20px;
+}
+
+/* ── Formation Selector ───────────────────────────────────── */
+.formation-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.formation-btn {
+  padding: 8px 18px;
+  border: 1.5px solid var(--border-default);
+  border-radius: 20px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.formation-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+.formation-btn.active {
+  background: #1d4ed8;
+  border-color: #38d9e5;
+  color: white;
+}
+
+/* ── Soccer Pitch ─────────────────────────────────────────── */
+.pitch-wrapper {
+  position: relative;
+  background: #166534;
+  border-radius: 12px;
+  padding: 20px 12px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 50px,
+    rgba(0,0,0,0.07) 50px,
+    rgba(0,0,0,0.07) 100px
+  );
+  border: 3px solid #15803d;
+  min-height: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* Centre circle */
+.pitch-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 90px;
+  height: 90px;
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Halfway line */
+.pitch-wrapper::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 8px;
+  right: 8px;
+  height: 1px;
+  background: rgba(255,255,255,0.2);
+  pointer-events: none;
+}
+
+.pitch-row {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  flex: 1;
+  z-index: 1;
+  position: relative;
+}
+
+/* ── Player Token ─────────────────────────────────────────── */
+.player-token {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.player-token-slot {
+  font-size: 8px;
+  font-weight: 900;
+  color: rgba(255,255,255,0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  line-height: 1;
+}
+
+.player-token-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.85);
+  overflow: hidden;
+  background: #1e3a5f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+
+.player-token-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.player-initials {
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.player-token-name {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+  text-align: center;
+  max-width: 68px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.9);
+}
+
+.readiness-badge {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 10px;
+  color: white;
+  letter-spacing: 0.2px;
+}
+
+.readiness-high   { background: #15803d; }
+.readiness-medium { background: #d97706; }
+.readiness-low    { background: #dc2626; }
+
+.player-token-stats {
+  font-size: 8px;
+  color: rgba(255,255,255,0.75);
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  white-space: nowrap;
+}
+
+/* ── Readiness Legend ─────────────────────────────────────── */
+.readiness-legend {
+  display: flex;
+  gap: 16px;
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+.dot-green { background: #15803d; }
+.dot-amber { background: #d97706; }
+.dot-red   { background: #dc2626; }
+
+/* ── Bench ────────────────────────────────────────────────── */
+.bench-section {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-default);
+}
+
+.bench-section h3 {
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin: 0 0 12px;
+}
+
+.bench-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bench-player-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.bench-chip-photo {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.bench-chip-initials {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #1e3a5f;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: #93c5fd;
+  flex-shrink: 0;
+}
+
+.bench-chip-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.bench-chip-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+.bench-chip-readiness {
+  font-size: 10px;
+  color: #64748b;
+}
+
+/* ── Rotation Planner ─────────────────────────────────────── */
+.rotation-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.rotation-grid {
+  overflow-x: auto;
+}
+
+.rotation-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 480px;
+}
+
+.rotation-table th {
+  padding: 10px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #64748b;
+  text-align: center;
+  border-bottom: 1px solid var(--border-default);
+  white-space: nowrap;
+}
+
+.rotation-table th.col-player { text-align: left; min-width: 130px; }
+
+.rotation-table td {
+  padding: 10px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--bg-elevated);
+  color: #e2e8f0;
+  vertical-align: middle;
+}
+
+.rotation-table td.col-player {
+  text-align: left;
+  font-weight: 600;
+}
+
+.rotation-table tbody tr:hover td { background: rgba(51,65,85,0.4); }
+
+.fixture-header-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+}
+
+.fixture-opponent-logo {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.fixture-days {
+  font-size: 9px;
+  color: #60a5fa;
+  font-weight: 700;
+}
+
+/* Traffic light dots */
+.traffic-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.traffic-green  { background: #16a34a; box-shadow: 0 0 6px #16a34a55; }
+.traffic-yellow { background: #d97706; box-shadow: 0 0 6px #d9770655; }
+.traffic-red    { background: #dc2626; box-shadow: 0 0 6px #dc262655; }
+
+/* Fatigue badge */
+.fatigue-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.fatigue-high   { background: #7f1d1d; color: #fca5a5; }
+.fatigue-medium { background: #78350f; color: #fde68a; }
+.fatigue-low    { background: #14532d; color: #86efac; }
+
+/* Position tag */
+.rotation-pos-tag {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--border-default);
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+}
+
+/* ── Match Report ─────────────────────────────────────────── */
+.opponent-selector {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.opponent-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border: 1.5px solid var(--border-default);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.opponent-btn:hover { border-color: #60a5fa; color: #60a5fa; }
+.opponent-btn.active {
+  background: #1e3a5f;
+  border-color: #38d9e5;
+  color: #93c5fd;
+}
+
+.opponent-btn img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin-bottom: 4px;
+}
+
+@media (max-width: 600px) { .report-grid { grid-template-columns: 1fr; } }
+
+.report-stat-block {
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.report-stat-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.report-stat-value {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.report-stat-sub {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 4px;
+}
+
+.form-chips {
+  display: flex;
+  gap: 4px;
+}
+
+.form-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: white;
+}
+
+.form-chip-W { background: #15803d; }
+.form-chip-D { background: var(--text-muted); }
+.form-chip-L { background: #b91c1c; }
+
+/* ── Tactics Row ──────────────────────────────────────────── */
+.tactics-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.tactic-block {
+  flex: 1;
+  min-width: 130px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 14px;
+  text-align: center;
+}
+
+.tactic-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+}
+
+.tactic-value {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.tactic-press-high    { color: #f97316; }
+.tactic-press-normal  { color: #60a5fa; }
+
+/* ── Tactical Notes ───────────────────────────────────────── */
+.tactical-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tactical-note {
+  padding: 12px 16px;
+  background: var(--bg-base);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  font-size: 13px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+/* ── Key Threats ──────────────────────────────────────────── */
+.threats-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.threat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-base);
+  border: 1px solid #7f1d1d;
+  border-radius: 12px;
+  flex: 1;
+  min-width: 170px;
+}
+
+.threat-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ef4444;
+  flex-shrink: 0;
+}
+
+.threat-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #450a0a;
+  font-size: 14px;
+  font-weight: 800;
+  color: #fca5a5;
+}
+
+.threat-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.threat-goals {
+  font-size: 12px;
+  color: #f87171;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* ── Loading / Empty states ───────────────────────────────── */
+.manager-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 160px;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.manager-spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border-default);
+  border-top-color: #38d9e5;
+  border-radius: 50%;
+  animation: mgr-spin 0.75s linear infinite;
+  flex-shrink: 0;
+}
+@keyframes mgr-spin { to { transform: rotate(360deg); } }
+
+.manager-empty {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 48px 20px;
+}
+
+.manager-empty strong {
+  display: block;
+  font-size: 16px;
+  color: #64748b;
+  margin-bottom: 8px;
+}
+
+.manager-empty p {
+  font-size: 13px;
+  color: var(--border-default);
+  margin: 0;
+}
+
+/* ── AI Prediction Card ───────────────────────────────────── */
+.ai-prediction-card {
+  border-left: 4px solid #00f2ff !important;
+}
+
+.ai-pred-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.ai-pred-outcome {
+  font-size: 22px;
+  font-weight: 800;
+  color: #60a5fa;
+  background: #1e3a5f;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: 1px solid #00f2ff;
+}
+
+.ai-pred-confidence {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.ai-pred-probs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.ai-pred-prob-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-pred-prob-label {
+  width: 90px;
+  font-size: 12px;
+  color: #cbd5e1;
+  flex-shrink: 0;
+}
+
+.ai-pred-prob-bar-wrap {
+  flex: 1;
+  height: 8px;
+  background: var(--bg-elevated);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.ai-pred-prob-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #00f2ff, #60a5fa);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.ai-pred-prob-pct {
+  width: 36px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.ai-pred-source {
+  font-size: 11px;
+  color: var(--text-muted);
+  border-top: 1px solid var(--bg-elevated);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+/* ── Responsive ───────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .manager-selectors { flex-direction: column; }
+  .pitch-wrapper { min-height: 320px; }
+  .player-token-circle { width: 42px; height: 42px; }
+  .player-token-name { font-size: 9px; max-width: 52px; }
+  .bench-row { gap: 6px; }
+  .tactics-row { gap: 8px; }
+  .tactic-block { min-width: 100px; }
+}

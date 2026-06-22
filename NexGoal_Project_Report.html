@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NexGoal — Technical Project Report</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #1a1a2a; line-height: 1.55; font-size: 11.5pt; margin: 0; }
+  h1 { font-size: 26pt; margin: 0 0 4px; letter-spacing: -0.5px; }
+  h2 { font-size: 16pt; color: #008b94; border-bottom: 2.5px solid #00c4d4; padding-bottom: 4px; margin-top: 28px; page-break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 18px 0 6px; color: #14143c; page-break-after: avoid; }
+  p, li { text-align: justify; }
+  .cover { text-align: center; padding-top: 150px; page-break-after: always; }
+  .cover .logo { font-size: 40pt; font-weight: 800; color: #008b94; }
+  .cover .sub { font-size: 15pt; color: #444; margin-top: 6px; }
+  .cover .meta { margin-top: 80px; color: #666; font-size: 11pt; line-height: 2; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 10.5pt; page-break-inside: avoid; }
+  th { background: #0e2a2e; color: #fff; text-align: left; padding: 6px 9px; }
+  td { border: 1px solid #cfd8dc; padding: 5px 9px; }
+  tr:nth-child(even) td { background: #f2f7f8; }
+  .eq { background: #f2f7f8; border-left: 4px solid #00c4d4; padding: 10px 16px; margin: 10px 0; font-family: 'Cambria Math', Georgia, serif; font-size: 12pt; page-break-inside: avoid; }
+  .note { background: #fff8e6; border-left: 4px solid #f0b429; padding: 8px 14px; margin: 10px 0; font-size: 10.5pt; }
+  code { background: #eef1f4; padding: 1px 5px; border-radius: 4px; font-size: 10pt; }
+  .arch { font-family: Consolas, monospace; font-size: 9.5pt; background: #0e2a2e; color: #d7f4f7; padding: 14px; border-radius: 8px; white-space: pre; line-height: 1.45; page-break-inside: avoid; }
+  .twocol { display: flex; gap: 16px; } .twocol > div { flex: 1; }
+  .pagebreak { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="logo">⚽ NexGoal</div>
+  <div class="sub">AI-Powered Football Analytics Platform</div>
+  <div class="sub" style="font-size:11pt; margin-top:18px;">Complete Technical Report — Architecture, Machine Learning &amp; Mathematics</div>
+  <div class="meta">
+    Graduation / Senior Project<br>
+    June 2026<br>
+    Web · Mobile · AI Prediction Engine
+  </div>
+</div>
+
+<h2>1 · What NexGoal Is</h2>
+<p><b>NexGoal</b> is a full-stack football (soccer) analytics platform that predicts match outcomes with machine learning and presents them through a subscription-based product: a React website and a Flutter mobile app. It covers 16 competitions (Premier League, La Liga, Bundesliga, Serie A, Ligue 1, UCL, UEL and more, including the <b>FIFA World Cup 2026</b>), with live scores, AI match predictions, in-play (live) prediction updates, power rankings, player statistics, coach tools, and a fully transparent "AI Performance" page showing the model's real, back-tested accuracy.</p>
+<p>The product thesis: football prediction can never be perfectly accurate (bookmakers themselves reach only ≈53%), so the value is not a magic accuracy number — it is <b>knowing when the model is confident</b>. NexGoal's high-confidence picks are correct 75–81% of the time, and that selectivity is what each subscription tier progressively unlocks.</p>
+
+<h2>2 · System Architecture</h2>
+<div class="arch">┌─────────────────┐      ┌─────────────────┐
+│  React Web App  │      │ Flutter Mobile  │   (Aurora design system:
+│   (port 3000)   │      │   (port 5555)   │    #1A1824 canvas, #00F2FF accent)
+└────────┬────────┘      └────────┬────────┘
+         │  REST + JWT  + Socket.io │
+         ▼                          ▼
+┌──────────────────────────────────────────┐
+│        Node.js / Express Backend          │  auth · tiers · rate-limit
+│               (port 5000)                 │  feature-gating · caching
+└──────┬───────────────┬───────────────┬───┘
+       │               │               │
+       ▼               ▼               ▼
+┌────────────┐  ┌────────────┐  ┌─────────────────┐
+│ PostgreSQL │  │   Redis    │  │ FastAPI AI svc  │
+│  (Docker)  │  │  (Docker)  │  │   (port 8000)   │
+│ users,     │  │ response & │  │ ensemble + Poisson│
+│ matches,   │  │ prediction │  │ + live predictor │
+│ predictions│  │   cache    │  └─────────────────┘
+└────────────┘  └────────────┘
+        ▲
+        │   live fixtures, odds, lineups, injuries
+┌──────────────────────┐
+│ API-Football (Pro)   │  external data provider
+└──────────────────────┘</div>
+
+<h3>2.1 Technology stack</h3>
+<table>
+<tr><th>Layer</th><th>Technology</th><th>Role</th></tr>
+<tr><td>Web frontend</td><td>React 18, React Router, Recharts, Socket.io client, CSS design tokens</td><td>Desktop experience, admin dashboard</td></tr>
+<tr><td>Mobile</td><td>Flutter 3 (Dart), Provider, GoRouter, fl_chart, CustomPainter</td><td>Phone app (also runs as web build); confidence gauge, 2.5D formation pitch</td></tr>
+<tr><td>Backend</td><td>Node.js + Express, JWT, bcrypt, express-rate-limit</td><td>API gateway, business logic, subscription tiers, feature gating</td></tr>
+<tr><td>AI service</td><td>Python 3.11, FastAPI, scikit-learn, XGBoost, LightGBM, CatBoost, NumPy/Pandas</td><td>Model inference: pre-match, in-play, player rating, formation tools</td></tr>
+<tr><td>Storage</td><td>PostgreSQL 16, Redis 7 (both Docker)</td><td>Relational data; response + prediction caching</td></tr>
+<tr><td>Live data</td><td>API-Football v3 (Pro plan)</td><td>Fixtures, live scores, lineups, statistics, odds, injuries</td></tr>
+<tr><td>Training data</td><td>football-data.co.uk CSV archive + Understat xG</td><td>44,397 historical matches with closing odds (offline training only)</td></tr>
+</table>
+
+<h3>2.2 The two-data-source design</h3>
+<p>NexGoal deliberately separates <b>learning</b> from <b>serving</b>. The models are trained offline on the historical archive (free, complete, includes bookmaker closing odds). At runtime, the live API supplies fresh fixtures whose engineered <i>feature values</i> — not team names — are fed to the trained models. Because the models are team-agnostic (they see numbers like "Elo 1970, form 12 pts", never "Man City"), the two sources never need ID reconciliation at inference time.</p>
+
+<div class="pagebreak"></div>
+<h2>3 · Feature Engineering (100+ features per match)</h2>
+<table>
+<tr><th>Group</th><th>Examples</th><th>Intuition</th></tr>
+<tr><td>Team strength</td><td>elo_home, elo_away, elo_diff, elo_gap</td><td>Long-run quality difference</td></tr>
+<tr><td>Recent form</td><td>last-5 W/D/L, points, goals scored/conceded averages, EWM points</td><td>Current momentum</td></tr>
+<tr><td>Venue form</td><td>home-only / away-only W/D/L, goals for/against</td><td>Home and away are different teams</td></tr>
+<tr><td>Head-to-head</td><td>h2h home/draw/away rates, sample size</td><td>Stylistic matchups persist</td></tr>
+<tr><td>Shots / xG proxy</td><td>shots, shots-on-target, corners (rolling), xG ≈ 0.15·SoT + 0.05·off-target; Understat xG (r3/r10 windows)</td><td>Chance quality beyond goals</td></tr>
+<tr><td>Bookmaker odds</td><td>implied p(H/D/X), log-odds ratio, favourite strength, draw market signal</td><td>The market aggregates information (lineups, news)</td></tr>
+<tr><td>Availability</td><td>injury impact (0–1) per side, rest days, congestion flags</td><td>Fatigue and missing players</td></tr>
+<tr><td>League identity</td><td>league draw rate, league home-win rate, referee draw rate</td><td>Draw frequency varies by league</td></tr>
+<tr><td>Derived signals</td><td>points-per-game diff, attack pressure ratio, draw likelihood, pi-ratings, season progress</td><td>Non-linear combinations that help trees split</td></tr>
+</table>
+
+<h3>3.1 Elo ratings — the math</h3>
+<p>Classic Elo expresses the expected score of team A against team B from their rating difference <i>d = R<sub>A</sub> − R<sub>B</sub></i>:</p>
+<div class="eq">E<sub>A</sub> = 1 / (1 + 10<sup>−d/400</sup>)</div>
+<p>A 400-point gap ⇒ ≈91% expectation; equal ratings ⇒ 50%. At runtime NexGoal computes a <b>standings-based Elo proxy</b> for club teams:</p>
+<div class="eq">R = clamp( 1500 + 150·(pts−40)/40 + 0.3·[50·(form−7.5)/7.5] + 0.2·[0.8·clamp(GD,−60,60)] , 1200, 1970 )</div>
+<p>i.e. league points push the rating from the 1500 baseline, with smaller nudges from last-5 form and goal difference. Newly-promoted or early-season teams blend toward a published Club-Elo prior. For <b>international tournaments</b> (World Cup, Copa América) a published national-team Elo table is used instead (Spain 2157 … Haiti 1560), nudged by at most ±30 points of in-tournament form — because a 2–3 game group table is far too noisy to estimate true strength.</p>
+
+<h3>3.2 Bookmaker odds → probabilities</h3>
+<p>Decimal odds <i>o<sub>i</sub></i> are converted to implied probabilities and the bookmaker's profit margin (overround) is removed by normalisation:</p>
+<div class="eq">p<sub>i</sub> = (1/o<sub>i</sub>) / Σ<sub>j</sub> (1/o<sub>j</sub>),&nbsp;&nbsp; j ∈ {Home, Draw, Away}</div>
+
+<div class="pagebreak"></div>
+<h2>4 · The Prediction Engine — Mathematics</h2>
+<p>Each pre-match prediction is produced by <b>two independent models that are then blended</b>, followed by correction layers.</p>
+
+<h3>4.1 Model A — Dixon-Coles bivariate Poisson goal model</h3>
+<p>Goals scored by each side are modelled as Poisson random variables. The probability of scoring exactly <i>k</i> goals given an expected-goals rate λ:</p>
+<div class="eq">P(X = k) = λ<sup>k</sup> e<sup>−λ</sup> / k!</div>
+<p>The expected goals for each side come from attack/defence strength ratios (relative to the league-average 1.35 goals):</p>
+<div class="eq">λ<sub>home</sub> = (attack<sub>H</sub> · defence<sub>A</sub> · γ) · 1.35 &nbsp;&nbsp;&nbsp; λ<sub>away</sub> = (attack<sub>A</sub> · defence<sub>H</sub>) · 1.35</div>
+<p>where γ is the home-advantage multiplier: <b>γ = 1.15</b> for club matches, <b>γ = 1.0 for neutral-venue tournaments</b> (World Cup / Copa América — the "home" team is nominal only). A 7×7 score matrix is built: <i>M[i][j] = P(home = i)·P(away = j)</i>, then the <b>Dixon-Coles correction</b> fixes the known Poisson weakness at low scorelines (0-0, 1-0, 0-1, 1-1 are not independent):</p>
+<div class="eq">τ(0,0) = 1 − λ<sub>h</sub>λ<sub>a</sub>ρ&nbsp;&nbsp;&nbsp; τ(1,0) = 1 + λ<sub>a</sub>ρ&nbsp;&nbsp;&nbsp; τ(0,1) = 1 + λ<sub>h</sub>ρ&nbsp;&nbsp;&nbsp; τ(1,1) = 1 − ρ&nbsp;&nbsp;&nbsp;&nbsp;(ρ = 0.08)</div>
+<p>Outcome probabilities are the sums over the corrected matrix:</p>
+<div class="eq">P(Home) = Σ<sub>i&gt;j</sub> M[i][j]&nbsp;&nbsp;&nbsp; P(Draw) = Σ<sub>i=j</sub> M[i][j]&nbsp;&nbsp;&nbsp; P(Away) = Σ<sub>i&lt;j</sub> M[i][j]</div>
+
+<h3>4.2 Model B — Machine-learning ensemble</h3>
+<p>Four classifiers are trained on the 100+ features with class-balanced and season-recency sample weights (recent seasons matter more):</p>
+<ul>
+  <li><b>Logistic Regression</b> — multinomial: P(class c) = softmax(w<sub>c</sub>·x); a calibrated linear baseline.</li>
+  <li><b>Random Forest</b> — bagged decision trees voting; captures non-linear interactions.</li>
+  <li><b>XGBoost</b> — gradient boosting: each new tree fits the gradient of the log-loss of the current ensemble, F<sub>m</sub>(x) = F<sub>m−1</sub>(x) + η·h<sub>m</sub>(x), with Optuna-tuned hyper-parameters.</li>
+  <li><b>CatBoost &amp; LightGBM</b> — alternative boosting implementations with ordered boosting / leaf-wise growth.</li>
+</ul>
+<p>The deployed combiner is a <b>tuned soft-vote</b>: probabilities are averaged with weights chosen on a validation split to maximise accuracy subject to a draw-recall floor (so the model doesn't degenerate into never predicting draws). Current deployment: an accuracy-first CatBoost + LightGBM blend (weights 0.6/0.4, tuned on a validation slice of the training data) — it out-performs the previous combiner by +4.6 accuracy points on the held-out test set, because draw handling now lives in a dedicated calibration layer instead of class-weighted training.</p>
+
+<h3>4.3 Blending the two models (+ the market)</h3>
+<div class="eq">p = 0.10·p<sub>odds</sub> + 0.72·p<sub>ML</sub> + 0.18·p<sub>Poisson</sub>&nbsp;&nbsp;&nbsp;(when real bookmaker odds exist)<br>
+p = 0.75·p<sub>ML</sub> + 0.25·p<sub>Poisson</sub>&nbsp;&nbsp;&nbsp;(no odds — e.g. World Cup feed)</div>
+<p>Weights were found by grid-sweeping the blend on validation data: 10% odds weight maximised macro-F1 while keeping ≥50% accuracy and ≥25% draw recall.</p>
+
+<h3>4.4 Correction layers</h3>
+<p><b>Draw decisiveness gate.</b> Draw-boosting corrections used to fire even when one side was clearly better. Now the expected-goal gap gates them:</p>
+<div class="eq">xg_gap = |λ<sub>h</sub> − λ<sub>a</sub>|,&nbsp;&nbsp; decisiveness = min(1, xg_gap / 0.8),&nbsp;&nbsp; draw_damp = 1 − decisiveness</div>
+<p>When decisiveness = 1 (gap ≥ 0.8 expected goals) the draw probability is hard-capped at 0.33 and the home/away split is taken from the Poisson model.</p>
+<p><b>Draw calibration.</b> Measured on held-out data, the stacked draw boosts over-predicted draws by +6–10pp in every bucket; a single multiplicative shrink (k = actual/predicted) flattens the calibration curve to ±0.4pp, with the removed mass returned to home/away proportionally.</p><p><b>International model (World Cup).</b> The club-trained ensemble is out-of-distribution on national teams, so a dedicated CatBoost model is trained on 26,524 real internationals (1995–2023). Its features come from a full chronological replay of the World Football Elo over 49,000 matches since 1872 (tournament-weighted K-factors, goal-margin multipliers, neutral-venue handling) — the replayed ratings reproduce the published eloratings.net table almost exactly. On a strict time-split test (2,543 internationals from 2024–26 it never saw) it scores <b>60.3%</b>, and it is blended 50/50 into every World Cup / Copa América prediction.</p>
+<p><b>Draw guard.</b> A draw is only the headline pick if it leads the runner-up by ≥2 percentage points.</p>
+
+<h3>4.5 Confidence tiers (calibration)</h3>
+<p>Confidence = max(p). Thresholds are calibrated against measured back-test accuracy, so the labels mean something:</p>
+<table>
+<tr><th>Tier</th><th>Threshold</th><th>Measured accuracy</th></tr>
+<tr><td>🔥 High</td><td>confidence ≥ 0.60</td><td>≈ 76% correct</td></tr>
+<tr><td>⚖️ Lean</td><td>0.45 – 0.60</td><td>≈ 60% correct</td></tr>
+<tr><td>🎲 Toss-up</td><td>&lt; 0.45</td><td>coin-flip game</td></tr>
+</table>
+
+<h3>4.6 In-play (live) predictor</h3>
+<p>A separate gradient-boosted model re-predicts the final result <i>during</i> the match from the live state: current score, elapsed fraction <i>e = t/90</i>, shots / shots-on-target / corners / cards, the pre-match implied probabilities as context, an urgency term <i>|goal&nbsp;diff| / max(0.1, 1−e)</i> (a 1-goal lead at 85' is worth far more than at 15'), and <b>momentum features</b> — the change in shots/SoT/corners over the last 10-minute bucket, cached per fixture in Redis. Example: leading 2-0 at 75' with shot dominance → ≈99% home win.</p>
+
+<div class="pagebreak"></div>
+<h2>5 · Training & Honest Evaluation</h2>
+<h3>5.1 Protocol</h3>
+<ul>
+  <li><b>Dataset:</b> 44,397 matches, 12 leagues, seasons 2014/15 – 2024/25, with closing odds.</li>
+  <li><b>Split:</b> 80% train (35,517) / 20% test (8,880), stratified by outcome, fixed seed — every model and every improvement is judged on the <i>same untouched test set</i>.</li>
+  <li><b>Metrics:</b> accuracy and macro-F1 (mean of per-class F1 = 2PR/(P+R)) — macro-F1 punishes ignoring draws, the minority class (~25%).</li>
+</ul>
+<h3>5.2 Results (deployed model, 8,880 held-out matches)</h3>
+<div class="twocol"><div>
+<table>
+<tr><th>Measure</th><th>Value</th></tr>
+<tr><td>Overall accuracy</td><td><b>55.3%</b></td></tr>
+<tr><td>Macro-F1</td><td>0.47</td></tr>
+<tr><td>Random baseline</td><td>33.3%</td></tr>
+<tr><td>Always pick home</td><td>44.3%</td></tr>
+<tr><td>Bookmaker favourite</td><td>53.1%</td></tr>
+</table>
+</div><div>
+<table>
+<tr><th>When confidence ≥</th><th>Matches</th><th>Accuracy</th></tr>
+<tr><td>50%</td><td>5,373</td><td>65.9%</td></tr>
+<tr><td>55%</td><td>4,456</td><td>69.7%</td></tr>
+<tr><td>60%</td><td>3,656</td><td><b>72.8%</b></td></tr>
+<tr><td>65%</td><td>2,909</td><td>76.6%</td></tr>
+<tr><td>70%</td><td>2,148</td><td><b>80.2%</b></td></tr>
+</table>
+</div></div>
+<h3>5.3 Profit simulation vs the bookmaker</h3>
+<table>
+<tr><th>Strategy (flat 1-unit stakes vs real closing odds)</th><th>Bets</th><th>Hit rate</th><th>ROI</th></tr>
+<tr><td><b>High-confidence picks only</b></td><td>2,585</td><td>75.3%</td><td><b>+5.1%</b> ✓ beats the margin</td></tr>
+<tr><td>Every top pick</td><td>8,871</td><td>54.3%</td><td><b>+1.0%</b> ✓</td></tr>
+<tr><td>Lean-confidence picks</td><td>3,251</td><td>51.5%</td><td>+0.5%</td></tr>
+<tr><td>Always bet the favourite</td><td>8,871</td><td>53.1%</td><td>−4.5%</td></tr>
+</table>
+<p>The bookmaker's margin (~5%) means even matching their accuracy loses money. Only the model's <i>selective</i> high-confidence segment is profit-positive — the core of the product story.</p>
+<h3>5.4 Where the model is strong / weak</h3>
+<div class="twocol"><div>
+<table>
+<tr><th>Matchup type (Elo gap)</th><th>Accuracy</th></tr>
+<tr><td>Clear mismatch (200+)</td><td>71.8%</td></tr>
+<tr><td>Moderate gap (100–200)</td><td>55.5%</td></tr>
+<tr><td>Close (50–100)</td><td>44.9%</td></tr>
+<tr><td>Coin-flip (&lt;50)</td><td>39.7%</td></tr>
+</table>
+</div><div>
+<table>
+<tr><th>League (top/bottom)</th><th>Accuracy</th></tr>
+<tr><td>Premier League</td><td>64.9%</td></tr>
+<tr><td>Bundesliga</td><td>61.3%</td></tr>
+<tr><td>…</td><td>…</td></tr>
+<tr><td>Championship (hardest)</td><td>46.1%</td></tr>
+</table>
+</div></div>
+<div class="note"><b>Honesty principle:</b> every number above is reproducible from <code>ai/training/evaluate_predictions.py</code> and is shown verbatim inside the app's "AI Performance" page, including a list of real predicted-vs-actual matches with the misses left in. Finished predictions are resolved automatically by a cron job and badged "AI called it ✓ / missed" in the app — history is never rewritten.</div>
+
+<div class="pagebreak"></div>
+<h2>6 · Backend Platform Engineering</h2>
+<h3>6.1 Subscription tiers & feature gating</h3>
+<table>
+<tr><th>Tier</th><th>Price</th><th>Unlocks</th></tr>
+<tr><td>Fan (free)</td><td>$0</td><td>Live scores, standings, 3 AI picks/day, match predictions</td></tr>
+<tr><td>Scout</td><td>$9.99/mo</td><td>Unlimited AI picks, power rankings, H2H, player ratings</td></tr>
+<tr><td>Analyst</td><td>$29.99/mo</td><td>xG &amp; advanced stats, AI Performance dashboard, accuracy history</td></tr>
+<tr><td>Club</td><td>$79.99/mo</td><td>Coach dashboard: squad health, formation recommender, opponent scouting</td></tr>
+</table>
+<p>A single source of truth (<code>config/tiers.js</code>) maps tiers → features. A <code>requireFeature(name)</code> middleware returns <code>403 {upgrade:true, required_tier}</code>; both frontends intercept this and route to the upgrade screen. Plan choice is mandatory at signup; upgrades are instant (demo mode, no payment processor).</p>
+<h3>6.2 Reliability &amp; performance</h3>
+<ul>
+  <li><b>Caching:</b> Redis caches league prediction feeds (30 min), the performance page (1 h), and external API responses with per-endpoint TTLs (live scores 30 s … countries 7 days), with stale-cache fallback when the provider rate-limits.</li>
+  <li><b>Rate limiting:</b> per-IP limits on auth (brute-force protection) and the API generally; localhost is exempt so the demo can't starve itself.</li>
+  <li><b>Prediction logging:</b> every served prediction is stored; unresolved rows refresh as the model improves; resolved rows are frozen forever for honest accuracy tracking, and a 30-minute cron resolves finished fixtures.</li>
+  <li><b>Security:</b> bcrypt password hashing, JWT auth, role-based admin routes, CORS whitelist, Helmet headers, input validation.</li>
+</ul>
+
+<h2>7 · The Frontends</h2>
+<h3>7.1 Design system — "Aurora"</h3>
+<p>One visual identity across web and mobile: near-black violet canvas <code>#1A1824</code>, electric-cyan accent <code>#00F2FF</code>, and <b>functional data colours</b> for instant outcome reading — Home Win <code>#38FF14</code>, Draw <code>#ADAEC0</code>, Away Win <code>#FB6F24</code> — with a geometric sans typeface (Inter), an 8-px spacing grid, and subtle micro-interactions. On mobile this is implemented as runtime design tokens (<code>ThemeExtension</code>); on web as CSS custom properties — both ends re-theme from a single token file.</p>
+<h3>7.2 Signature visual components</h3>
+<ul>
+  <li><b>Confidence gauge:</b> an animated semicircular speedometer (CustomPainter) whose needle sweeps to the model's confidence over a low→high colour arc.</li>
+  <li><b>2.5D formation pitch:</b> both teams' starting XIs positioned from real formation grid data on a painted pitch with a perspective tilt (Matrix4 rotateX); tapping a player opens their card; substitutes on bench strips.</li>
+  <li><b>Probability bars:</b> three-segment H/D/A bars in the functional colours, used consistently on every match card.</li>
+  <li><b>Live prediction card:</b> appears during live matches, re-querying the in-play model with current stats.</li>
+  <li><b>Verdict badges:</b> finished matches show "AI called it ✓ / AI missed this one" with predicted vs actual.</li>
+</ul>
+<h3>7.3 Platform features</h3>
+<p>Authentication with mandatory plan choice → home feed with auto-jump to the nearest matchday → live scores (Socket.io) → AI Picks with a 🔥 high-confidence filter → match detail (overview, lineups, stats, AI pick) → standings, top scorers, power rankings, player comparison → favourites &amp; notifications → profile with "How the AI Works" transparency page → admin dashboard (users, sync, accuracy tracking).</p>
+
+<h2>8 · Limitations & Future Work</h2>
+<ul>
+  <li><b>Intrinsic ceiling:</b> football outcomes are ~50–55% predictable pre-match; the roadmap is better <i>calibration</i> and selectivity, not chasing impossible accuracy.</li>
+  <li><b>National teams:</b> addressed — a dedicated model trained on 26.5k real internationals now powers World Cup predictions (60.3% on its 2024–26 holdout).</li>
+  <li><b>Draws</b> remain the hardest class everywhere in the literature; the decisiveness gate trades a little draw recall for overall correctness.</li>
+  <li><b>Future:</b> player-level features (lineup quality at kickoff), weather, probability calibration (isotonic/Platt), and live odds streaming into the in-play model.</li>
+</ul>
+
+<h2>9 · Summary</h2>
+<p>NexGoal demonstrates a complete, production-shaped ML product: a two-source data architecture, a mathematically grounded prediction engine (Elo + Dixon-Coles Poisson + a boosted-tree ensemble blended with the betting market), honest evaluation on 8,880 unseen club matches (55.3% overall — above the 53.1% bookmaker-favourite baseline; 73–80% on high-confidence picks; +5.1% ROI against the bookmaker margin) plus a dedicated international model (60.3% on 2,543 unseen 2024–26 internationals), wrapped in a tiered subscription product with a coherent design system across web and mobile — all running live on World Cup 2026 data.</p>
+
+</body>
+</html>

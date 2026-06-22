@@ -1,0 +1,563 @@
+/* ============================================================
+   AI Prediction Panels — shared styles across all detail pages
+   ============================================================ */
+
+/* ── Match Prediction ─────────────────────────────────────── */
+.ai-prediction-panel {
+  background: linear-gradient(135deg, var(--bg-base), var(--bg-elevated));
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+.ai-prediction-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #60a5fa;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ai-prediction-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.predicted-outcome {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.outcome-label {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.outcome-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+.outcome-0 { background: #166534; color: #bbf7d0; }   /* Home Win */
+.outcome-1 { background: #713f12; color: #fde68a; }   /* Draw     */
+.outcome-2 { background: #7f1d1d; color: #fecaca; }   /* Away Win */
+
+.confidence {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.probability-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.prob-row {
+  display: grid;
+  grid-template-columns: 100px 1fr 50px;
+  align-items: center;
+  gap: 12px;
+}
+
+.prob-label {
+  font-size: 0.85rem;
+  color: #cbd5e1;
+}
+
+.prob-bar-track {
+  height: 10px;
+  background: var(--border-default);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.prob-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #38d9e5, #60a5fa);
+  border-radius: 5px;
+  transition: width 0.6s ease;
+}
+
+.prob-value {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+/* ── Team Strength ────────────────────────────────────────── */
+.ai-strength-panel {
+  background: linear-gradient(135deg, var(--bg-base), var(--bg-elevated));
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 24px;
+  margin: 24px 0;
+  color: var(--text-primary);
+}
+
+.ai-strength-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #34d399;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.strength-overview {
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.strength-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 90px;
+}
+
+.score-number {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: #34d399;
+  line-height: 1;
+}
+
+.score-label {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+.strength-band {
+  margin-top: 6px;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.band-elite   { background: #166534; color: #bbf7d0; }
+.band-strong  { background: #1e3a5f; color: #93c5fd; }
+.band-average { background: #713f12; color: #fde68a; }
+.band-weak    { background: #7f1d1d; color: #fecaca; }
+
+.strength-breakdown {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.sub-score-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 40px;
+  align-items: center;
+  gap: 10px;
+}
+
+.sub-label { font-size: 0.82rem; color: #cbd5e1; }
+
+.sub-bar-track {
+  height: 8px;
+  background: var(--border-default);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.sub-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22dd66, #34d399);
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.sub-value { font-size: 0.78rem; color: var(--text-secondary); text-align: right; }
+
+/* ── Player AI Rating ─────────────────────────────────────── */
+.ai-rating-panel {
+  background: linear-gradient(135deg, var(--bg-base), var(--bg-elevated));
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 24px;
+  margin-bottom: 24px;
+  color: var(--text-primary);
+}
+
+.ai-rating-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #f59e0b;
+  margin: 0 0 16px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.ai-rating-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ai-rating-score {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.rating-number {
+  font-size: 3rem;
+  font-weight: 800;
+  color: #f59e0b;
+  line-height: 1;
+}
+
+.rating-label { font-size: 1.2rem; color: #64748b; }
+
+.band-elite           { background: #166534; color: #bbf7d0; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+.band-good            { background: #1e3a5f; color: #93c5fd; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+.band-average         { background: #713f12; color: #fde68a; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+.band-below-average   { background: #7f1d1d; color: #fecaca; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; }
+
+.rating-percentile {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* ── AI Panels Row (side-by-side on PlayerDetail) ─────── */
+.ai-panels-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 700px) { .ai-panels-row { grid-template-columns: 1fr; } }
+
+/* ── Team AI Row ──────────────────────────────────────── */
+.team-ai-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 24px 0;
+}
+@media (max-width: 700px) { .team-ai-row { grid-template-columns: 1fr; } }
+
+/* ── Fitness Panel ─────────────────────────────────────── */
+.ai-fitness-panel {
+  background: linear-gradient(135deg, var(--bg-base), var(--bg-elevated));
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 20px;
+  color: var(--text-primary);
+}
+
+.ai-fitness-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fb923c;
+  margin: 0 0 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Circular gauges */
+.fitness-gauges {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.fitness-gauge-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.gauge-ring-wrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+}
+
+.gauge-ring {
+  width: 80px;
+  height: 80px;
+}
+
+.gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.gauge-num {
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.gauge-denom {
+  font-size: 0.65rem;
+  color: #64748b;
+}
+
+.gauge-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: center;
+}
+
+.fitness-band-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.3px;
+}
+
+/* Section label */
+.fitness-section-label {
+  font-size: 10px;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* Breakdown bars */
+.fitness-bar-row {
+  display: grid;
+  grid-template-columns: 130px 1fr 46px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.fb-label { font-size: 11px; color: #cbd5e1; }
+
+.fb-track {
+  height: 7px;
+  background: var(--border-default);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.fb-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+  min-width: 2px;
+}
+
+.fb-val { font-size: 11px; color: var(--text-secondary); text-align: right; }
+
+/* Context chips */
+.fitness-context-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-default);
+}
+
+.fitness-ctx-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  padding: 6px 10px;
+  min-width: 44px;
+}
+
+.ctx-val {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1;
+}
+
+.ctx-lbl {
+  font-size: 9px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  margin-top: 2px;
+}
+
+/* ── Squad Fitness Panel ──────────────────────────────── */
+.ai-squad-fitness-panel {
+  background: linear-gradient(135deg, var(--bg-base), var(--bg-elevated));
+  border: 1px solid var(--border-default);
+  border-radius: 16px;
+  padding: 20px;
+  color: var(--text-primary);
+}
+
+.ai-squad-fitness-panel h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #60a5fa;
+  margin: 0 0 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.sqf-overview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.sqf-score-block {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+.sqf-number {
+  font-size: 2.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.sqf-denom { font-size: 0.85rem; color: #64748b; }
+
+.sqf-band-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+  padding: 3px 10px;
+  border-radius: 20px;
+}
+
+.sqf-bar-track {
+  height: 8px;
+  background: var(--border-default);
+  border-radius: 4px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.sqf-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+.sqf-stats-row {
+  display: flex;
+  gap: 16px;
+}
+
+.sqf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sqf-stat strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.sqf-stat span {
+  font-size: 10px;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ── Player Comparison ──────────────────────────────────── */
+.compare-search-box { position: relative; }
+
+.compare-search-input {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-elevated);
+  color: #e2e8f0;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.compare-search-results {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  z-index: 100;
+  max-height: 300px;
+  overflow-y: auto;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+}
+
+.compare-result-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.compare-result-item:hover { background: var(--border-default); }
+
+.compare-result-photo, .compare-player-photo {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.compare-selected-player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 2px solid #00f2ff;
+  background: var(--bg-elevated);
+}
+
+.compare-clear-btn {
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.compare-clear-btn:hover { color: #ef4444; }

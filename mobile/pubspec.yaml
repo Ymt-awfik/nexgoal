@@ -1,0 +1,56 @@
+name: football_analytics
+description: Football Analytics & AI Match Predictions — Mobile App
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Localization (en / ar / fr / es) + RTL
+  flutter_localizations:
+    sdk: flutter
+
+  # HTTP & networking
+  dio: ^5.4.0
+
+  # State management
+  provider: ^6.1.1
+
+  # Navigation
+  go_router: ^13.2.0
+
+  # Local storage (auth token, prefs)
+  shared_preferences: ^2.2.2
+
+  # Images
+  cached_network_image: ^3.3.1
+
+  # Charts
+  fl_chart: ^0.68.0
+
+  # Misc UI
+  shimmer: ^3.0.0
+  intl: ^0.20.2
+  url_launcher: ^6.2.4
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/logo.png
+  fonts:
+    # Arabic-capable font (also covers Latin) used as a fallback so Arabic
+    # text renders instead of empty boxes. Cairo is a variable font.
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo.ttf
+        - asset: assets/fonts/Cairo.ttf
+          weight: 700
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0

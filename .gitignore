@@ -1,0 +1,30 @@
+node_modules/
+.env
+*.log
+logs/
+build/
+coverage/
+.dart_tool/
+.packages
+*.iml
+
+# Large, regenerable artifacts — kept local (a 99MB .pkl exceeds GitHub limits).
+# Models are produced by ai/training/*; datasets by the fetch scripts.
+saved_models/
+historical_data/
+catboost_info/
+
+# Stray Windows reserved-name file from `>nul` redirects under bash
+nul
+**/nul
+
+# Python / Flutter caches
+__pycache__/
+*.pyc
+.venv/
+venv/
+mobile/.dart_tool/
+mobile/build/
+
+# Local Claude Code settings (may contain machine-specific secrets)
+.claude/settings.local.json

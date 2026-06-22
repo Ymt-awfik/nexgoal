@@ -1,0 +1,209 @@
+.ob-page {
+  min-height: 85vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.ob-card {
+  width: 100%;
+  max-width: 600px;
+  background: rgba(17,24,39,0.85);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 20px;
+  padding: 40px 40px 48px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+  animation: fadeInUp 0.4s ease both;
+}
+
+/* ── Progress ─────────────────────────────────────────────────────────── */
+.ob-progress {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  margin-bottom: 40px;
+}
+
+.ob-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.ob-step-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border-default);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; font-weight: 800; color: var(--text-muted);
+  transition: all 0.3s;
+}
+
+.ob-step-done .ob-step-dot {
+  background: #00f2ff;
+  border-color: #00f2ff;
+  color: #fff;
+}
+
+.ob-step-label {
+  font-size: 0.68rem; font-weight: 700;
+  color: var(--text-muted); text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.ob-step-done .ob-step-label { color: #60a5fa; }
+
+.ob-step-line {
+  width: 60px; height: 2px;
+  background: var(--bg-elevated);
+  margin-bottom: 20px;
+  transition: background 0.3s;
+}
+.ob-line-done { background: #00f2ff; }
+
+/* ── Content ─────────────────────────────────────────────────────────── */
+.ob-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.ob-big-icon { font-size: 3.5rem; line-height: 1; }
+
+.ob-title {
+  font-size: 1.5rem; font-weight: 900;
+  color: var(--text-primary); margin: 0;
+  line-height: 1.2;
+}
+
+.ob-desc {
+  font-size: 0.9rem; color: #64748b;
+  max-width: 440px; margin: 0;
+  line-height: 1.7;
+}
+
+/* Features list */
+.ob-features {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.ob-feature {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--bg-base);
+  border: 1px solid var(--bg-elevated);
+  border-radius: 10px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.ob-feature-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+/* League grid */
+.ob-league-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.ob-league-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 11px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.15s;
+}
+.ob-league-btn:hover {
+  background: var(--border-default);
+  color: var(--text-primary);
+}
+.ob-league-picked {
+  background: rgba(0,242,255,0.15) !important;
+  border-color: #00f2ff !important;
+  color: #93c5fd !important;
+}
+
+.ob-league-flag { font-size: 1.3rem; flex-shrink: 0; }
+.ob-league-name { flex: 1; }
+.ob-tick {
+  position: absolute; top: 8px; right: 10px;
+  font-size: 0.75rem; color: #4ade80; font-weight: 800;
+}
+
+/* Explore grid */
+.ob-explore-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 8px 0;
+}
+
+.ob-explore-card {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+  padding: 16px;
+  background: var(--bg-elevated); border: 1px solid var(--border-default);
+  border-radius: 12px; cursor: pointer; text-align: left;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.ob-explore-card:hover { border-color: #00f2ff; transform: translateY(-2px); }
+
+.ob-explore-icon  { font-size: 1.5rem; }
+.ob-explore-title { font-size: 0.88rem; font-weight: 800; color: var(--text-primary); }
+.ob-explore-desc  { font-size: 0.75rem; color: #64748b; line-height: 1.4; }
+
+/* Navigation */
+.ob-nav {
+  display: flex; gap: 12px; width: 100%; justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.ob-btn-primary {
+  padding: 12px 28px;
+  background: linear-gradient(135deg, #00f2ff, #7c3aed);
+  color: #fff; border: none; border-radius: 10px;
+  font-weight: 700; font-size: 0.9rem;
+  cursor: pointer; transition: filter 0.2s;
+  box-shadow: 0 4px 16px rgba(0,242,255,0.3);
+}
+.ob-btn-primary:hover:not(:disabled) { filter: brightness(1.15); }
+.ob-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.ob-btn-ghost {
+  padding: 12px 20px;
+  background: transparent; border: 1px solid var(--border-default);
+  color: #64748b; border-radius: 10px;
+  font-weight: 600; font-size: 0.9rem;
+  cursor: pointer; transition: all 0.15s;
+}
+.ob-btn-ghost:hover { border-color: var(--text-muted); color: var(--text-secondary); }
+
+@media (max-width: 480px) {
+  .ob-card { padding: 28px 20px 36px; }
+  .ob-league-grid, .ob-explore-grid { grid-template-columns: 1fr; }
+  .ob-step-line { width: 32px; }
+}

@@ -1,0 +1,467 @@
+/* ── Power Rankings Page ────────────────────────────────────────────────────── */
+
+.pr-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 28px 20px 48px;
+  color: #e2e8f0;
+  animation: fadeInUp 0.4s ease both;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────────── */
+.pr-header {
+  margin-bottom: 28px;
+}
+
+.pr-header-title h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  margin: 0 0 6px;
+  background: linear-gradient(135deg, var(--text-primary) 30%, #93c5fd 65%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.pr-header-sub {
+  font-size: 0.88rem;
+  color: #64748b;
+  margin: 0;
+  max-width: 620px;
+  line-height: 1.5;
+}
+
+/* ── League Tabs ─────────────────────────────────────────────────────────────── */
+.pr-league-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.pr-league-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.pr-league-tab:hover {
+  background: var(--border-default);
+  color: #e2e8f0;
+}
+
+.pr-tab-active {
+  background: #00f2ff !important;
+  border-color: #00f2ff !important;
+  color: #fff !important;
+}
+
+.pr-tab-flag {
+  font-size: 1rem;
+}
+
+/* ── View Toggle ─────────────────────────────────────────────────────────────── */
+.pr-view-toggle {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.pr-vt-btn {
+  padding: 6px 16px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 7px;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pr-vt-btn:hover { background: var(--border-default); color: #e2e8f0; }
+.pr-vt-active {
+  background: var(--border-default) !important;
+  border-color: var(--text-muted) !important;
+  color: var(--text-primary) !important;
+}
+
+/* ── Loading / Error / Empty ─────────────────────────────────────────────────── */
+.pr-loading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 48px 20px;
+  justify-content: center;
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.pr-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--border-default);
+  border-top-color: #00f2ff;
+  border-radius: 50%;
+  animation: pr-spin 0.8s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pr-spin { to { transform: rotate(360deg); } }
+
+.pr-error {
+  background: rgba(220, 38, 38, 0.1);
+  border: 1px solid #dc2626;
+  border-radius: 10px;
+  padding: 16px 20px;
+  color: #f87171;
+  font-size: 0.88rem;
+}
+
+.pr-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border-default);
+  border-radius: 12px;
+  line-height: 1.7;
+}
+
+/* ── Legend ──────────────────────────────────────────────────────────────────── */
+.pr-legend {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pr-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.pr-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+/* ── Table ───────────────────────────────────────────────────────────────────── */
+.pr-table-wrap {
+  overflow-x: auto;
+}
+
+.pr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 800px;
+}
+
+.pr-table thead tr {
+  border-bottom: 2px solid var(--border-default);
+}
+
+.pr-table th {
+  padding: 10px 10px;
+  text-align: left;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748b;
+  white-space: nowrap;
+}
+
+.pr-th-rank     { width: 52px; text-align: center; }
+.pr-th-team     { min-width: 180px; }
+.pr-th-pts      { width: 44px; text-align: center; }
+.pr-th-gd       { width: 50px; text-align: center; }
+.pr-th-form     { width: 110px; }
+.pr-th-sub      { width: 80px; }
+.pr-th-strength { width: 140px; }
+.pr-th-band     { width: 90px; }
+
+/* ── Rows ────────────────────────────────────────────────────────────────────── */
+.pr-row {
+  border-bottom: 1px solid var(--bg-base);
+  transition: background 0.12s;
+}
+
+.pr-row:hover { background: rgba(255, 255, 255, 0.025); }
+
+.pr-row-top3 {
+  background: rgba(0, 242, 255, 0.04);
+}
+
+.pr-row-top3:hover {
+  background: rgba(0, 242, 255, 0.08);
+}
+
+/* ── Cells ───────────────────────────────────────────────────────────────────── */
+.pr-td-rank {
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.pr-medal {
+  font-size: 1.3rem;
+}
+
+.pr-rank-num {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.pr-td-team {
+  padding: 10px 10px;
+}
+
+.pr-team-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.pr-team-link:hover .pr-team-name {
+  color: #60a5fa;
+  text-decoration: underline;
+}
+
+.pr-team-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.pr-team-name {
+  font-size: 0.88rem;
+  transition: color 0.12s;
+}
+
+.pr-league-rank {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.pr-td-stat {
+  padding: 10px 10px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+/* ── Form dots ───────────────────────────────────────────────────────────────── */
+.pr-td-form {
+  padding: 10px 10px;
+}
+
+.pr-form-dots {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 2px;
+}
+
+.pr-form-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 0.6rem;
+  font-weight: 800;
+}
+
+.pr-form-W { background: rgba(22,163,74,0.25); color: #4ade80; }
+.pr-form-D { background: rgba(100,116,139,0.25); color: var(--text-secondary); }
+.pr-form-L { background: rgba(220,38,38,0.25); color: #f87171; }
+
+.pr-form-pts {
+  font-size: 0.7rem;
+  color: #64748b;
+}
+
+/* ── Sub-score cells ─────────────────────────────────────────────────────────── */
+.pr-td-sub {
+  padding: 10px 10px;
+  min-width: 70px;
+}
+
+.pr-sub-val {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #cbd5e1;
+  margin-bottom: 4px;
+}
+
+.pr-mini-bar-wrap {
+  height: 4px;
+  background: var(--bg-base);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.pr-mini-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+
+/* ── Strength cell ───────────────────────────────────────────────────────────── */
+.pr-td-strength {
+  padding: 10px 12px;
+  min-width: 130px;
+}
+
+.pr-strength-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pr-strength-val {
+  font-size: 1rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  min-width: 36px;
+}
+
+.pr-strength-bar-wrap {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-base);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.pr-strength-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.5s ease;
+}
+
+/* ── Band chip ───────────────────────────────────────────────────────────────── */
+.pr-td-band {
+  padding: 10px 10px;
+}
+
+.pr-band-chip {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid;
+  white-space: nowrap;
+}
+
+/* ── Chart Section ───────────────────────────────────────────────────────────── */
+.pr-chart-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.pr-chart-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 14px;
+  padding: 20px 24px;
+}
+
+.pr-chart-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 18px;
+}
+
+/* ── Chart Tooltip ───────────────────────────────────────────────────────────── */
+.pr-chart-tooltip {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-default);
+  border-radius: 10px;
+  padding: 12px 16px;
+  min-width: 160px;
+}
+
+.pr-ctt-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-default);
+  padding-bottom: 6px;
+}
+
+.pr-ctt-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 4px;
+  gap: 16px;
+}
+
+.pr-ctt-row strong {
+  color: var(--text-primary);
+}
+
+/* ── Responsive ──────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .pr-league-tabs {
+    gap: 6px;
+  }
+
+  .pr-league-tab {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+  }
+
+  .pr-tab-name {
+    display: none;
+  }
+
+  .pr-tab-flag {
+    font-size: 1.2rem;
+  }
+
+  .pr-th-sub,
+  .pr-td-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .pr-page { padding: 16px 12px 32px; }
+  .pr-header-title h1 { font-size: 1.5rem; }
+  .pr-th-band, .pr-td-band { display: none; }
+}
+
+@media (max-width: 480px) {
+  .pr-chart-card { padding: 14px; }
+  .pr-view-toggle { flex-wrap: wrap; }
+}

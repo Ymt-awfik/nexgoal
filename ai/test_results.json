@@ -1,0 +1,269 @@
+{
+  "ts": "2026-03-17T21:59:27.211704",
+  "match_rows": [
+    {
+      "name": "Dominant home vs relegation side (ELO+400)",
+      "pred": "Home Win",
+      "exp": "Home Win",
+      "ok": true,
+      "hw": 0.8392,
+      "d": 0.1245,
+      "aw": 0.0363,
+      "conf": 0.8392
+    },
+    {
+      "name": "Balanced equal teams derby (ELO=0)",
+      "pred": "Draw",
+      "exp": "Draw",
+      "ok": true,
+      "hw": 0.348,
+      "d": 0.3365,
+      "aw": 0.3155,
+      "conf": 0.348
+    },
+    {
+      "name": "Weak home vs dominant away (ELO-400)",
+      "pred": "Away Win",
+      "exp": "Away Win",
+      "ok": true,
+      "hw": 0.042,
+      "d": 0.2137,
+      "aw": 0.7444,
+      "conf": 0.7444
+    },
+    {
+      "name": "Strong home form vs losing-streak away",
+      "pred": "Home Win",
+      "exp": "Home Win",
+      "ok": true,
+      "hw": 0.6107,
+      "d": 0.2539,
+      "aw": 0.1354,
+      "conf": 0.6107
+    },
+    {
+      "name": "Title contender away vs mid-table home",
+      "pred": "Away Win",
+      "exp": "Away Win",
+      "ok": true,
+      "hw": 0.1374,
+      "d": 0.2893,
+      "aw": 0.5733,
+      "conf": 0.5733
+    },
+    {
+      "name": "No data / sparse teams",
+      "pred": "Draw",
+      "exp": "Home Win",
+      "ok": false,
+      "hw": 0.3003,
+      "d": 0.4242,
+      "aw": 0.2755,
+      "conf": 0.4242
+    }
+  ],
+  "match_pass": 5,
+  "match_total": 6,
+  "elo_rows": [
+    [
+      -400,
+      "Away Win",
+      0.07,
+      0.2406,
+      0.6894
+    ],
+    [
+      -200,
+      "Away Win",
+      0.1721,
+      0.3137,
+      0.5142
+    ],
+    [
+      -100,
+      "Draw",
+      0.2517,
+      0.3341,
+      0.4142
+    ],
+    [
+      0,
+      "Draw",
+      0.348,
+      0.3365,
+      0.3155
+    ],
+    [
+      100,
+      "Draw",
+      0.4539,
+      0.3195,
+      0.2266
+    ],
+    [
+      200,
+      "Home Win",
+      0.5594,
+      0.2868,
+      0.1538
+    ],
+    [
+      400,
+      "Home Win",
+      0.7378,
+      0.2006,
+      0.0616
+    ]
+  ],
+  "elo_monotone": true,
+  "player_rows": [
+    {
+      "name": "Elite Striker (Haaland)",
+      "rating": 7.91,
+      "lo": 8.0,
+      "hi": 9.5,
+      "inr": false,
+      "band": "Good"
+    },
+    {
+      "name": "World Class Defender (VVD)",
+      "rating": 7.57,
+      "lo": 7.5,
+      "hi": 9.5,
+      "inr": true,
+      "band": "Good"
+    },
+    {
+      "name": "Elite Goalkeeper (Alisson)",
+      "rating": 8.5,
+      "lo": 7.0,
+      "hi": 9.5,
+      "inr": true,
+      "band": "Elite"
+    },
+    {
+      "name": "Average Midfielder",
+      "rating": 7.91,
+      "lo": 6.0,
+      "hi": 7.5,
+      "inr": false,
+      "band": "Good"
+    },
+    {
+      "name": "Poor Performing Forward",
+      "rating": 6.06,
+      "lo": 5.0,
+      "hi": 6.5,
+      "inr": true,
+      "band": "Average"
+    },
+    {
+      "name": "Elite Creator (De Bruyne)",
+      "rating": 8.1,
+      "lo": 8.0,
+      "hi": 9.5,
+      "inr": true,
+      "band": "Elite"
+    }
+  ],
+  "player_pass": 4,
+  "player_total": 6,
+  "pos_rats": {
+    "Goalkeeper": 8.28,
+    "Defender": 8.02,
+    "Midfielder": 8.01,
+    "Forward": 8.0
+  },
+  "spread": 0.27999999999999936,
+  "status": {
+    "match_predictor": {
+      "model_type": "LogisticRegression",
+      "features": [
+        "elo_home",
+        "elo_away",
+        "elo_diff",
+        "home_form_wins",
+        "home_form_draws",
+        "home_form_losses",
+        "home_form_points",
+        "home_goals_scored_avg",
+        "home_goals_conceded_avg",
+        "home_goal_diff_avg",
+        "home_rank",
+        "home_points",
+        "home_goal_diff",
+        "home_win_rate",
+        "home_form_score",
+        "away_form_wins",
+        "away_form_draws",
+        "away_form_losses",
+        "away_form_points",
+        "away_goals_scored_avg",
+        "away_goals_conceded_avg",
+        "away_goal_diff_avg",
+        "away_rank",
+        "away_points",
+        "away_goal_diff",
+        "away_win_rate",
+        "away_form_score",
+        "rank_diff",
+        "points_diff",
+        "form_points_diff",
+        "goal_diff_diff",
+        "h2h_home_rate",
+        "h2h_draw_rate",
+        "h2h_away_rate",
+        "h2h_total",
+        "has_standings_data"
+      ],
+      "classes": [
+        "Home Win",
+        "Draw",
+        "Away Win"
+      ],
+      "train_samples": 11277,
+      "test_samples": 2820,
+      "accuracy": 0.4684,
+      "f1_macro": 0.4418,
+      "f1_weighted": 0.4682,
+      "cv_f1_macro": 0.4493,
+      "cv_std": 0.0038,
+      "data_source": "historical",
+      "note": "Primary metric is macro F1 (treats all 3 outcomes equally). Accuracy >65% on football 3-class = data leakage. Trained on 14097 samples (historical). ELO propagates signal even with sparse history."
+    },
+    "player_rater": {
+      "model_type": "Pipeline(StandardScaler + RandomForestRegressor)",
+      "features": [
+        "position_code",
+        "goals_per_game",
+        "assists_per_game",
+        "shots_on_per_game",
+        "key_passes_per_game",
+        "pass_accuracy",
+        "tackles_per_game",
+        "dribbles_per_game",
+        "yellow_cards_per_game",
+        "red_cards_per_game",
+        "minutes_per_game"
+      ],
+      "train_samples": 1600,
+      "test_samples": 400,
+      "rmse": 0.3283,
+      "mae": 0.2639,
+      "r2": 0.6832,
+      "feature_importance": {
+        "position_code": 0.0563,
+        "goals_per_game": 0.139,
+        "assists_per_game": 0.1073,
+        "shots_on_per_game": 0.1735,
+        "key_passes_per_game": 0.1918,
+        "pass_accuracy": 0.0407,
+        "tackles_per_game": 0.1976,
+        "dribbles_per_game": 0.0166,
+        "yellow_cards_per_game": 0.0153,
+        "red_cards_per_game": 0.0095,
+        "minutes_per_game": 0.0523
+      }
+    }
+  }
+}

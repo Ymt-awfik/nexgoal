@@ -1,0 +1,162 @@
+/* ── Auth Pages (Login / Register) ───────────────────────── */
+.auth-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 70vh;
+  padding: 24px;
+}
+
+.auth-card {
+  background: rgba(15, 23, 42, 0.80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 44px 40px;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(0,242,255,0.1);
+  animation: scaleIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Top accent line */
+.auth-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #00f2ff, #8b5cf6, #22dd66);
+  border-radius: 20px 20px 0 0;
+}
+
+.auth-card h2 {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.auth-subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 13px;
+  margin-bottom: 28px;
+}
+
+/* ── Form fields ──────────────────────────────────────────── */
+.form-group {
+  margin-bottom: 18px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 7px;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+.form-group input::placeholder { color: var(--text-muted); }
+.form-group input:focus,
+.form-group select:focus {
+  border-color: rgba(0, 242, 255, 0.5);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 3px rgba(0, 242, 255, 0.15);
+}
+
+/* ── Submit button ────────────────────────────────────────── */
+.auth-card .btn {
+  width: 100%;
+  margin-top: 8px;
+  padding: 14px;
+  font-size: 15px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #00f2ff 0%, #1d4ed8 100%);
+  box-shadow: 0 4px 16px rgba(0, 242, 255, 0.35);
+  letter-spacing: 0.2px;
+}
+.auth-card .btn:hover {
+  background: linear-gradient(135deg, #38d9e5 0%, #00f2ff 100%);
+  box-shadow: 0 6px 22px rgba(0, 242, 255, 0.50);
+  transform: translateY(-1px);
+}
+
+/* ── Footer link ──────────────────────────────────────────── */
+.auth-link {
+  text-align: center;
+  margin-top: 18px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.auth-link a {
+  color: #60a5fa;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+.auth-link a:hover { color: #93c5fd; }
+
+/* ── Extra auth helpers ───────────────────────────────────── */
+.auth-logo { font-size: 2.4rem; text-align: center; margin-bottom: 4px; }
+.auth-desc { font-size: 0.85rem; color: #64748b; text-align: center; margin: 0 0 20px; line-height: 1.6; }
+
+.auth-success-box {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 12px; text-align: center; padding: 8px 0;
+}
+.auth-success-icon { font-size: 2.4rem; }
+.auth-success-box p { font-size: 0.88rem; color: var(--text-secondary); margin: 0; line-height: 1.6; }
+
+.auth-token-box {
+  width: 100%;
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg-base); border: 1px solid var(--border-default);
+  border-radius: 8px; padding: 10px 14px;
+}
+.auth-token-box code {
+  flex: 1; font-size: 0.72rem; color: #4ade80;
+  word-break: break-all; font-family: monospace;
+}
+.auth-copy-btn {
+  flex-shrink: 0; padding: 4px 12px;
+  background: var(--bg-elevated); border: 1px solid var(--border-default);
+  color: var(--text-secondary); border-radius: 6px;
+  font-size: 0.75rem; font-weight: 600; cursor: pointer;
+  transition: all 0.15s;
+}
+.auth-copy-btn:hover { background: var(--border-default); color: var(--text-primary); }
+
+/* ── Error message ────────────────────────────────────────── */
+.auth-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #f87171;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 480px) {
+  .auth-card { padding: 28px 20px 32px; }
+  .auth-card h2 { font-size: 20px; }
+}
