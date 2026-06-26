@@ -6,6 +6,7 @@ A full-stack AI-powered football analytics web platform that predicts match outc
 
 ## 📋 Table of Contents
 
+- [demo video link]
 - [Project Overview](#project-overview)
 - [Tech Stack](#tech-stack)
 - [Prerequisites](#prerequisites)
