@@ -308,7 +308,7 @@ Password: (set via ADMIN_PASSWORD in your .env — not committed)
 
 ### Regular User (test account)
 ```
-Email:    ym33neymar@gmail.com
+Email:   ,,,,
 Password: (your password)
 ```
 
